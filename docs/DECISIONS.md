@@ -52,6 +52,14 @@ The site had three looks (starfield, light blog, dark news). New and reworked pa
 **D-09 · 28 Nov 2026 · Troubleshooting posts are answer-first.**
 The reader review failed the 28 Nov error-fix post for its "Short answer" box under the curiosity rule (D-05). Founder chose "Box rakho": the box stays on error-fix posts, because a reader with an error wants the fix and the box is what search and AI assistants quote. The lead must not repeat it, and the working code comes right after the causes. The curiosity rule still applies to news and long articles. The same day the founder chose to keep the daily pipeline as it is (no reader review or org test-run step yet).
 
+**B-06 · 28 Nov 2026 · Topics come from market research.**
+"Your topic should be based on research na.. market me kya chal rha hai.. key important things." Until now the daily topics were a fixed list of 43 generic Apex errors with no demand evidence (the workflow map wrongly said "Google search demand"). Now `topic-research.py` runs every Sunday at 20:00:
+- It collects StackExchange questions about AI (views, votes, unanswered ones), Google autocomplete in India and the US, and a Gemini market scan.
+- ChatGPT confirms on official pages and scores each topic.
+- Topics with evidence go to the front of the queue, and the old list sits behind them.
+
+The first run found the Prompt Builder CombinedAttachments error (334 + 156 views, no complete fix) and the Einstein Search Retriever error (about 2,000 views, known issue).
+
 ## Review
 
 **R-01 · 27 Nov 2026 · Review like a real reader, again and again.**

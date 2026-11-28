@@ -43,6 +43,7 @@ An instruction that lives only in chat or in one agent's memory is not enforced.
 | 2.6 | Titles say the specific thing (the news itself, the error itself, the finding). No generic or keyword-stuffed titles. | reader (title) |
 | 2.7 | Copyright: own words; at most one quote under 15 words per piece, with attribution. | gate |
 | 2.8 | Sources are real pages that were opened, with dates. No `vertexaisearch` redirect links. | check-rules R6, gate |
+| 2.9 | Topics come from research, not a fixed list: every daily topic carries evidence of real demand (StackExchange views or unanswered questions, Google autocomplete, an official release or change) and a score for demand, AI fit, gap and timing. At least a third must come from what is new in the market. | pipeline (`topic-research.py`, weekly) |
 
 ## 3. News (`/news/`)
 
