@@ -49,6 +49,9 @@ Founder: "theme to achchhi nahi hai... modern dino me kya sach me tum ye use kar
 **D-08 · 27 Nov 2026 · One design system for the whole site.**
 The site had three looks (starfield, light blog, dark news). New and reworked pages use `clean.css`; the starfield is being retired page by page.
 
+**D-09 · 28 Nov 2026 · Troubleshooting posts are answer-first.**
+The reader review failed the 28 Nov error-fix post for its "Short answer" box under the curiosity rule (D-05). Founder chose "Box rakho": the box stays on error-fix posts, because a reader with an error wants the fix and the box is what search and AI assistants quote. The lead must not repeat it, and the working code comes right after the causes. The curiosity rule still applies to news and long articles. The same day the founder chose to keep the daily pipeline as it is (no reader review or org test-run step yet).
+
 ## Review
 
 **R-01 · 27 Nov 2026 · Review like a real reader, again and again.**

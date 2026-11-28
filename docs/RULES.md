@@ -61,7 +61,7 @@ An instruction that lives only in chat or in one agent's memory is not enforced.
 | 4.1 | One look: dark, Vercel/Linear style, Geist, bright text on black. New and reworked pages use `layout: default` + `body_class: sfx-clean` + `/assets/css/clean.css`. News uses `news.css`. The old starfield (`HomePageFinalTest`) is being retired. | check-rules D3 (warn), reader (ui) |
 | 4.2 | Body text 16 to 18px. Nothing under 14px except icons. Text contrast at least 4.5:1, aim for 7:1. No dark-grey text on black. | check-rules D1/D2 (warn), reader (measured) |
 | 4.3 | First screen says what this is, who it is for and why to stay. The answer or the hook comes first. | reader (first, lead) |
-| 4.4 | Readers must have a reason to keep going: no summary that answers everything up front, no repeated example. Tools: answer fast, then one obvious next step. | reader (stop) |
+| 4.4 | Readers must have a reason to keep going: no summary that answers everything up front, no repeated example. Tools: answer fast, then one obvious next step. Troubleshooting posts are answer-first (founder, 28 Nov 2026): keep the "Short answer" box, the lead must not repeat it, and the working code comes right after the causes (D-09). | reader (stop) |
 | 4.5 | Works on a 390px phone: no tiny text, no sideways scroll, results visible without hunting. | reader (mobile, measured) |
 | 4.6 | Images: the gate never sees images. Blog hero banners are off (`show_hero` opt-in). Any image shown on a page must be looked at by a human or Claude in the browser before push. | check-rules D4 (warn), human |
 | 4.7 | Show the founder locally before anything visual goes live (`http://127.0.0.1:8766`). | human |
