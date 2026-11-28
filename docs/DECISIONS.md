@@ -82,6 +82,9 @@ Review lead count on 6 Dec, when the campaign ends.
 
 ## Review
 
+**B-11 · 29 Nov 2026 · Claude does at most 30%; failures fix themselves.**
+"Agar kuch bhi failed hota hai to Claude ko apne aap theek karna hai... you'll only consume 30 percent of the session tokens... apne task ko Antigravity ko dene ka plan karo." Gemini (Antigravity) is now the first reviewer for every push (`push-live.sh`), and ChatGPT still confirms. `~/sfx-hq/tools/healthcheck.py` runs hourly. On a failure, `autofix.py` tries a machine fix first, then a Gemini diagnosis, then a Claude fix. Claude runs only while its metered use stays under 30% of an estimated 5-hour session (`~/sfx-hq/budget.json`; the plan's own limit isn't visible to scripts, so the estimate can be changed there).
+
 **R-01 · 27 Nov 2026 · Review like a real reader, again and again.**
 "Review pe zyada dhyan do, chhoti chhoti cheezon pe... koi insaan kidhar rukta hai... koi book hai to usey refer karlo... fake na lage koi bhi review... har cheez review ho, baar baar."
 Built `reader-review.py` and `REVIEW-reader.md`, based on Krug, Heath, Zinsser, Ogilvy, Butterick, *Refactoring UI* and NN/g. It scores 10 things including the exact point where readers stop. Any score under 7 blocks the push. Any fake-looking review or rating is a FAIL.
