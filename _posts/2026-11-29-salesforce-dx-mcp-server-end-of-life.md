@@ -38,14 +38,14 @@ answer: "The Salesforce DX MCP server (@salesforce/mcp) reached end of life on 2
 faq:
   - q: "Why does npm show a deprecation warning for @salesforce/mcp?"
     a: "GitHub issue forcedotcom/mcp #46 announced that the Salesforce DX local MCP server reached end of life on 2 Nov 2026. No new releases ship after that date, and both forcedotcom/mcp and salesforcecli/mcp will be archived as read-only repositories."
-  - q: "Does @salesforce/mcp 0.30.15 still work after 2 Nov 2026?"
-    a: "Yes, the npm package remains installable, so existing setups pinned to 0.30.15 keep running locally. On 29 Nov 2026, we verified 0.30.15 over stdio against a Developer Edition org, where it listed 4 tools and executed a SOQL query using REST API v68.0."
-  - q: "What replaces the Salesforce DX MCP server?"
-    a: "Salesforce now delivers developer tooling as skills at github.com/forcedotcom/sf-skills. Claude Code users should install the salesforce-development plugin, while Cursor, OpenCode, and Codex users can install standalone skills with npx skills add forcedotcom/sf-skills."
+  - q: "Which tools does @salesforce/mcp expose with --toolsets data,orgs?"
+    a: "In our 29 Nov 2026 test of version 0.30.15, tools/list returned four tools: get_username, resume_tool_operation, run_soql_query and list_all_orgs."
+  - q: "Does @salesforce/mcp need an sfdx-project.json folder?"
+    a: "Not for run_soql_query in our test. The server answered from a folder without sfdx-project.json, using the org alias passed to --orgs."
   - q: "Does the Salesforce Development Claude Code plugin still include MCP servers?"
     a: "Yes, the plugin still includes MCP servers such as salesforce-metadata-experts and salesforce-metadata-grounding alongside skills, agents, and deploy hooks. It also includes an off-by-default skill for the Salesforce-hosted Headless 360 MCP server."
-  - q: "When should I use Salesforce MCP or skills instead of the REST API?"
-    a: "Use the sf-skills plugin or standalone skills when an AI coding client needs Salesforce CLI auth, metadata context, and deploy-safety hooks. Use the Salesforce REST API directly when your own scripts or applications need direct HTTP calls without an AI client in the loop."
+  - q: "Do query results from the MCP server go to the AI model?"
+    a: "Yes. Whatever a tool returns, such as SOQL records, becomes part of the AI client's conversation and is sent to that client's model provider. Use a test org or non-sensitive fields."
 extra_css:
   - /assets/css/blog.css
 toc:
@@ -128,7 +128,6 @@ In that interface, `-o` (`--orgs`) is required and defines `"Org usernames to al
 Even though `0.30.15` still executes queries cleanly today, leaving it unpinned or relying on it long term carries clear risks:
 
 - **No bug fixes or patches**: After 2 Nov 2026, regressions or security issues in `0.30.15` will not be fixed.
-- **Archived repositories**: Both `forcedotcom/mcp` and `salesforcecli/mcp` become read-only, so upstream support stops completely.
 - **CLI drift over time**: Future updates to Salesforce CLI (`sf`) or org API behavior are not tested against an unmaintained MCP server.
 
 If you need more time before migrating, pin `@salesforce/mcp@0.30.15` explicitly in your client config instead of using `@latest`. Pinning ensures your editor launches the exact known build every time.
@@ -142,7 +141,7 @@ Your replacement depends on the AI coding client you use. According to the [Sale
 | :--- | :--- | :--- |
 | Claude Code | `salesforce-development` plugin | Install via `@claude-plugins-official` or `forcedotcom/sf-skills` |
 | Codex | `salesforce-development` plugin (beta) or standalone skills | Beta plugin requires Codex CLI `0.145.0` or later |
-| Cursor, OpenCode, and other editors | Standalone skills via `npx skills add forcedotcom/sf-skills` | A few plugin-only skills are left out |
+| Cursor, OpenCode, and other editors | Standalone skills via `npx skills add forcedotcom/sf-skills` | Some plugin-only skills not included |
 | Agentforce Vibes | Built-in skills | Auto-installed and auto-updated |
 
 The plugin does not drop MCP. It packages several pieces together:
@@ -200,7 +199,7 @@ Follow these steps to retire your old `salesforce-dx` MCP entry and install the 
    /salesforce-development:status
    ```
 
-If you use Cursor, OpenCode, or another client outside Claude Code and Codex beta, skip step 4 and run `npx skills add forcedotcom/sf-skills` instead. That installs the standalone skills. A few plugin-only skills are left out.
+If you use Cursor, OpenCode, or another client outside Claude Code and Codex beta, skip step 4 and run `npx skills add forcedotcom/sf-skills` instead.
 
 ## How do I keep the old server running safely until I migrate?
 {: #pin}
@@ -232,17 +231,18 @@ Follow three guardrails when keeping `0.30.15` active:
 
 - **Pin `@0.30.15` instead of `@latest`**: Never leave an unpinned tag in a shared project `.mcp.json`.
 - **Pass your authorized org alias to `--orgs`**: The `--orgs` (`-o`) flag is required and accepts the alias or username you authorized with `sf org login web`. Scoping to a non-production alias such as `my-org` limits where queries can run.
+- **Keep customer data out of the model**: Every record a tool returns goes into the AI client's conversation and to that client's model provider. Point `--orgs` at a sandbox or Developer Edition org, and avoid querying personal or customer fields.
 - **Request the least toolsets needed**: Use `--toolsets data,orgs` (or only the specific toolset your task requires) rather than `--toolsets all`. Keep `--allow-non-ga-tools` off unless you explicitly need non-GA tools, and keep `--no-telemetry` enabled if you want local-only runs.
 
 ## MCP server vs skills vs REST API: which one when?
 {: #compare}
 
-MCP does not replace the Salesforce REST API. They sit at different layers. In our test, the records `@salesforce/mcp` returned carried REST API (`/services/data/v68.0/`) URLs, using the org you authorised with `sf`.
+MCP does not replace the Salesforce REST API. They sit at different layers. In our test, the records `@salesforce/mcp` returned carried REST API (`/services/data/v68.0/`) URLs, using the org you authorized with `sf`.
 
 | Option | How it works | Best fit | Main constraint |
 | :--- | :--- | :--- | :--- |
-| `@salesforce/mcp` (`0.30.15`) | Local stdio MCP server wrapping `sf` auth and org tools | Temporary continuity for existing pinned MCP configs | EOL on 2 Nov 2026; no patches; repo archived |
-| `sf-skills` / `salesforce-development` | Skills, agents, hooks, and bundled metadata MCP servers calling `sf` | Active AI coding in Claude Code, Codex (beta), Cursor, or Agentforce Vibes | Skills and plugins can be renamed or removed between releases |
+| `@salesforce/mcp` (`0.30.15`) | Local stdio MCP server wrapping `sf` auth and org tools | Temporary continuity for existing pinned MCP configs | End of life, no fixes |
+| `sf-skills` / `salesforce-development` | Skills, agents, hooks, and bundled metadata MCP servers calling `sf` | Active AI coding in Claude Code, Codex (beta), Cursor, or Agentforce Vibes | Changes between releases |
 | Salesforce REST API | Direct HTTP calls to Salesforce org endpoints | Backend apps, CI scripts, and automation without an AI host | Your code handles auth, requests, and errors directly |
 
 Use `sf-skills` or the Claude Code plugin when an AI assistant is helping you write Apex, build Flows, run SOQL, or check pre-deploy diagnostics. Use the Salesforce REST API directly whenever you are building deterministic integrations or scripts outside an AI editor. Keep `@salesforce/mcp@0.30.15` only as a pinned bridge while migrating existing setups.
@@ -261,28 +261,11 @@ Sources checked 29 Nov 2026.
 ## Solution kit
 {: #solution-kit}
 
-Save these three items while transitioning off `@salesforce/mcp`: a pinned client config, a migration checklist, and a minimal Python stdio verification script.
+Three items for the move off `@salesforce/mcp`: the pinned config, a migration checklist and a short Python test script.
 
-### 1. Pinned `.mcp.json` or `claude_desktop_config.json` entry
+### 1. Pinned config
 
-```json
-{
-  "mcpServers": {
-    "salesforce-dx": {
-      "command": "npx",
-      "args": [
-        "-y",
-        "@salesforce/mcp@0.30.15",
-        "--orgs",
-        "my-org",
-        "--toolsets",
-        "data,orgs",
-        "--no-telemetry"
-      ]
-    }
-  }
-}
-```
+Use the pinned `.mcp.json` entry from [keep the old server running](#pin), with your own org alias in place of `my-org`.
 
 ### 2. Migration checklist
 
@@ -339,6 +322,8 @@ def read_reply(req_id):
         except json.JSONDecodeError:
             continue
         if msg.get("id") == req_id:
+            if "error" in msg:
+                raise RuntimeError(f"Request {req_id} failed: {msg['error']}")
             return msg
 
 
@@ -381,5 +366,8 @@ try:
 finally:
     proc.stdin.close()
     proc.terminate()
-    proc.wait(timeout=5)
+    try:
+        proc.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        proc.kill()
 ```
