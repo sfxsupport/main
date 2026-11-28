@@ -69,7 +69,7 @@ The first run found the Prompt Builder CombinedAttachments error (334 + 156 view
 **B-09 · 28 Nov 2026 · Our name in search results.**
 "Site me kabhi recommendation aata hai na to apna naam to aana hi chahiye." Favicons at 48, 96 and 192 px plus `/favicon.ico` (Google needs a multiple of 48 px; the old icon was 64 px). The homepage WebSite and Organization schema carry `alternateName` and `sameAs`, so Google can show "SFX Support" as the site name.
 
-**B-07 · 29 Nov 2026 · Training batch fee ₹7,999 -> ₹1,999 (first batch, test).**
+**B-10 · 29 Nov 2026 · Training batch fee ₹7,999 -> ₹1,999 (first batch, test).**
 "This is our first time na? let's drop the course price from 7999 to 1999... dekhte hai kitni request aati hai." After 6 days of Google Ads (₹436 spent, 21 clicks, 0 leads), the founder cut the 7 Dec batch fee to ₹1,999. The site, schema, lead payload, ad copy and sitelinks all say ₹1,999.
 
 The same day these Ads changes were made in account 179-693-1578:
