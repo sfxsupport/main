@@ -81,6 +81,31 @@ def check_news(path, text, issues):
         if re.search(r"(?im)^##\s*(faq|frequently asked)", body):
             issues.append(("FAIL", path, 0, "R10-daily-format", "no FAQ section in the body of a daily issue (FAQ lives in front matter only)"))
 
+R13_FROM = "2026-11-29"
+
+def check_topics(issues):
+    """R13 (RULES 2.9): non-news posts from 29 Nov 2026 carry topic_research (evidence + 4 scores);
+    of the latest three, at least one is new in the market."""
+    posts = sorted(f for f in os.listdir(os.path.join(ROOT, "_posts")) if f.endswith(".md") and f[:10] >= R13_FROM)
+    stamped = []
+    for f in posts:
+        fm, _ = front_matter(open(os.path.join(ROOT, "_posts", f)).read())
+        if "sfx_news: true" in fm:
+            continue
+        path = "_posts/" + f
+        m = re.search(r"^topic_research:\n((?:  .*\n?)+)", fm + "\n", re.M)
+        if not m:
+            issues.append(("FAIL", path, 0, "R13-topic-research", "post needs topic_research (evidence + demand/ai_fit/gap/timely scores), RULES 2.9"))
+            continue
+        blk = m.group(1)
+        if not all(re.search(r'"%s":\s*\d' % k, blk) for k in ("demand", "ai_fit", "gap", "timely")) or not re.search(r"^    - ", blk, re.M):
+            issues.append(("FAIL", path, 0, "R13-topic-research", "topic_research needs all four scores and at least one evidence item"))
+            continue
+        stamped.append((path, "new_market: true" in blk))
+    last = stamped[-3:]
+    if len(last) == 3 and not any(n for _, n in last):
+        issues.append(("FAIL", last[-1][0], 0, "R13-topic-research", "of the latest three posts, at least one must be new in the market (RULES 2.9)"))
+
 def scan(path, lines, issues):
     for rid, lvl, pat, msg, pfilter in RULES:
         if pfilter and not re.search(pfilter, path):
@@ -142,6 +167,7 @@ def main():
                 check_news(path, "\n".join(lines), issues)
     else:
         print(__doc__); return 2
+    check_topics(issues)
     fails = [x for x in issues if x[0] == "FAIL"]
     for lvl, path, line, rid, msg in sorted(issues, key=lambda x: (x[0] != "FAIL", x[1], x[2])):
         print(f"{lvl} {path}:{line} [{rid}] {msg}")

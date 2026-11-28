@@ -60,6 +60,15 @@ The reader review failed the 28 Nov error-fix post for its "Short answer" box un
 
 The first run found the Prompt Builder CombinedAttachments error (334 + 156 views, no complete fix) and the Einstein Search Retriever error (about 2,000 views, known issue).
 
+**B-07 · 28 Nov 2026 · Growth loop and keyword ownership.**
+"Mujhe chahiye Salesforce + AI me ham hi ho jo lead kare... un saare questions ke answer dene hai jo bahar hote hai... ek setup banao jo apne aap chalta rahe, khud identify kare, kuch refactor kare." Targets the founder set for Google clicks: month 1: 50, month 2: 200, month 3: 500, month 4: 800, month 5 on: 1,000. Built `~/sfx-daily/growth/`: every Salesforce x AI phrasing from Google autocomplete, mapped to our pages, gaps clustered (Gemini), judged against who ranks now (ChatGPT), kept as a scored backlog. It runs weekly (`com.sfx.growth`, Monday 05:00) and reports to SFX Live. Focus: small, in-demand tools and tested answers, not volume.
+
+**B-08 · 28 Nov 2026 · AI news: weekly only.**
+"AI news nahi dalni that is fine, maybe 5 din me ek baar ya 1 week ki sabse badi khabrein." AI Daily stays off; the weekly issues carry the biggest stories. News is for readers who return, not the main source of search traffic.
+
+**B-09 · 28 Nov 2026 · Our name in search results.**
+"Site me kabhi recommendation aata hai na to apna naam to aana hi chahiye." Favicons at 48, 96 and 192 px plus `/favicon.ico` (Google needs a multiple of 48 px; the old icon was 64 px). The homepage WebSite and Organization schema carry `alternateName` and `sameAs`, so Google can show "SFX Support" as the site name.
+
 ## Review
 
 **R-01 · 27 Nov 2026 · Review like a real reader, again and again.**
