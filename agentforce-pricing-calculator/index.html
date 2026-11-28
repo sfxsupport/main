@@ -5,7 +5,7 @@ extra_css:
   - /assets/css/clean.css
 title: "Agentforce & Salesforce AI Pricing Calculator (Flex Credits)"
 og_title: "Agentforce & Salesforce AI Pricing Calculator: actions, prompts, Flex Credits rate card in dollars"
-description: "Estimate Agentforce and Salesforce AI cost from list prices: $0.10 per action, $0.01 to $0.08 per prompt, $2 per conversation, $150 per user. Full Flex Credits rate card in dollars."
+description: "Estimate Agentforce and Salesforce AI cost from list prices: $0.10 per action, $0.01 to $0.08 per 2,000-token prompt, $2 per conversation, $150 per user. Full Flex Credits rate card in dollars."
 permalink: /agentforce-pricing-calculator/
 ---
 <script type="application/ld+json">
@@ -31,7 +31,7 @@ permalink: /agentforce-pricing-calculator/
         { "@type": "Question", "name": "Can I use Flex Credits and per-conversation pricing in the same org?", "acceptedAnswer": { "@type": "Answer", "text": "No. Salesforce's Agentforce pricing FAQ says Flex Credits and Conversations are not supported in the same org, so you choose one model per org." } },
         { "@type": "Question", "name": "What does the Agentforce per-user add-on cost?", "acceptedAnswer": { "@type": "Answer", "text": "Salesforce lists the Agentforce add-ons for Sales, Service and Field Service at $150 per user per month, billed annually, and Industries add-ons at $175. Max Edition (formerly Agentforce 1) starts at $550 per user per month. Depending on product and contract, extra prompt or AI usage can be billed on top." } },
         { "@type": "Question", "name": "Does Data Cloud grounding cost extra?", "acceptedAnswer": { "@type": "Answer", "text": "It can. Salesforce Help says Data Library indexing and retrieval consume credits from either the Data Services consumption card or the Flex Credits consumption card, depending on the contract. This calculator keeps that as a separate number you enter." } },
-        { "@type": "Question", "name": "How much does a Prompt Builder prompt cost?", "acceptedAnswer": { "@type": "Answer", "text": "On Salesforce's Flex Credits rate card (updated 3 November 2026), a prompt on a Salesforce-enabled LLM uses 2 credits (basic), 4 (standard) or 16 (advanced); a starter prompt on your own LLM uses 2. At $500 per 100,000 credits that is $0.01, $0.02 or $0.08 per prompt at list price. The rate card says these prompt usage types apply to Agentforce 1 Edition, the Agentforce add-ons and other products that no longer use Einstein Requests." } },
+        { "@type": "Question", "name": "How much does a Prompt Builder prompt cost?", "acceptedAnswer": { "@type": "Answer", "text": "Salesforce bills prompts in units of up to 2,000 tokens (input plus output), rounded up, so a 6,500-token request counts as 4 prompts. On the Flex Credits rate card (updated 3 November 2026) each unit uses 2 credits on a basic model, 4 on a standard model or 16 on an advanced model, and 2 for a starter prompt on your own LLM: $0.01, $0.02 or $0.08 per unit at list price. Which tier applies depends on the model. The rate card says these prompt usage types apply to Agentforce 1 Edition, the Agentforce add-ons and other products that no longer use Einstein Requests." } },
         { "@type": "Question", "name": "Is there still separate Einstein Copilot or Einstein GPT pricing?", "acceptedAnswer": { "@type": "Answer", "text": "Salesforce's Agentforce pricing page (checked 29 November 2026) lists no Einstein Copilot, Einstein GPT or Einstein Requests price. Current Salesforce AI is priced as Agentforce: Flex Credits, per conversation, per-user add-ons or Max Edition. Older contracts can still meter Einstein Requests, so check your order form." } },
         { "@type": "Question", "name": "What do Slackbot and Help Agent cost in Flex Credits?", "acceptedAnswer": { "@type": "Answer", "text": "The November 2026 rate card lists 40 Flex Credits per Slackbot standard action and 200 per advanced action, per Slack workspace ($0.20 and $1.00 at list price), and 400 credits per Help Agent resolution or IT and HR employee agent resolution ($2.00)." } },
         { "@type": "Question", "name": "Do Enterprise orgs get free Flex Credits?", "acceptedAnswer": { "@type": "Answer", "text": "Salesforce Help says Enterprise Edition and above can get 100,000 Flex Credits with Salesforce Foundations, and current Sales pricing lists larger per-org amounts for some editions. Check your order form for the amount and term, then enter it as included credits." } }
@@ -99,12 +99,18 @@ permalink: /agentforce-pricing-calculator/
         <small>Prompt Builder templates run from Flows, Apex or buttons. Prompts an agent runs as an action are already counted as actions.</small>
       </div>
       <div class="c-f">
-        <label for="ptier">Prompt size <span>rate card tier</span></label>
+        <label for="ptok">Tokens per run <span>input + output, average</span></label>
+        <input id="ptok" type="number" min="1" step="500" value="2000" inputmode="numeric">
+        <small>Salesforce bills prompts in 2,000-token units, rounded up: a 6,500-token run counts as 4 prompts.</small>
+      </div>
+      <div class="c-f">
+        <label for="ptier">Model tier <span>set by the model you use</span></label>
         <select id="ptier">
-          <option value="2">Basic or starter: 2 credits ($0.01)</option>
-          <option value="4" selected>Standard: 4 credits ($0.02)</option>
-          <option value="16">Advanced: 16 credits ($0.08)</option>
+          <option value="2">Basic model, or your own LLM: 2 credits per unit</option>
+          <option value="4" selected>Standard model: 4 credits per unit</option>
+          <option value="16">Advanced model: 16 credits per unit</option>
         </select>
+        <small>Salesforce's Large Language Model Support list says which tier each model is.</small>
       </div>
       <div class="c-f">
         <label for="incl">Included Flex Credits <span>per month</span></label>
@@ -176,8 +182,8 @@ permalink: /agentforce-pricing-calculator/
       <tbody>
         <tr><td>Agentforce action, standard or custom</td><td>20 (16 in sandbox)</td><td>$0.10</td></tr>
         <tr><td>Agentforce voice action</td><td>30 (24 in sandbox)</td><td>$0.15</td></tr>
-        <tr><td>Prompt on a Salesforce-enabled LLM: basic / standard / advanced</td><td>2 / 4 / 16</td><td>$0.01 / $0.02 / $0.08</td></tr>
-        <tr><td>Starter prompt on your own LLM</td><td>2</td><td>$0.01</td></tr>
+        <tr><td>Prompt unit (up to 2,000 tokens) on a Salesforce-managed model: basic / standard / advanced</td><td>2 / 4 / 16</td><td>$0.01 / $0.02 / $0.08</td></tr>
+        <tr><td>Starter prompt unit (up to 2,000 tokens) on your own LLM</td><td>2</td><td>$0.01</td></tr>
         <tr><td>Help Agent resolution; IT and HR employee agent resolution</td><td>400 (0 in sandbox)</td><td>$2.00</td></tr>
         <tr><td>Lead worked (Sales)</td><td>400 (320 in sandbox)</td><td>$2.00</td></tr>
         <tr><td>Slackbot action, standard / advanced (per workspace)</td><td>40 / 200</td><td>$0.20 / $1.00</td></tr>
@@ -218,7 +224,7 @@ permalink: /agentforce-pricing-calculator/
     <details><summary>Can I use Flex Credits and per-conversation pricing in the same org?</summary><p>No. Salesforce's pricing FAQ says they aren't supported in the same org, so you choose one.</p></details>
     <details><summary>What does the Agentforce per-user add-on cost?</summary><p>$150 per user per month, billed yearly, for Sales, Service and Field Service; $175 for Industries. Max Edition starts at $550. Extra prompt usage can be billed on top depending on your contract.</p></details>
     <details><summary>Does Data Cloud grounding cost extra?</summary><p>It can. Data Library indexing and retrieval use credits from the Data Services or Flex Credits card, depending on your contract.</p></details>
-    <details><summary>How much does a Prompt Builder prompt cost?</summary><p>2, 4 or 16 Flex Credits for a basic, standard or advanced prompt on a Salesforce-enabled LLM, so $0.01, $0.02 or $0.08 at list price. A starter prompt on your own LLM is 2 credits. These apply to Agentforce 1 Edition, the Agentforce add-ons and other products that no longer use Einstein Requests.</p></details>
+    <details><summary>How much does a Prompt Builder prompt cost?</summary><p>Prompts are billed in units of up to 2,000 tokens (input plus output), rounded up: a 6,500-token request counts as 4. Each unit is 2, 4 or 16 Flex Credits on a basic, standard or advanced model ($0.01, $0.02 or $0.08), and 2 for a starter prompt on your own LLM. The model decides the tier. These apply to Agentforce 1 Edition, the Agentforce add-ons and other products that no longer use Einstein Requests.</p></details>
     <details><summary>Is there still separate Einstein Copilot or Einstein GPT pricing?</summary><p>Salesforce's pricing page lists none, and no Einstein Requests price either. Current Salesforce AI is priced as Agentforce. Older contracts can still meter Einstein Requests, so check your order form.</p></details>
     <details><summary>What do Slackbot and Help Agent cost in Flex Credits?</summary><p>40 credits per Slackbot standard action and 200 per advanced action, per workspace ($0.20 and $1.00). 400 credits ($2.00) per Help Agent resolution or IT and HR employee agent resolution.</p></details>
     <details><summary>Do Enterprise orgs get free Flex Credits?</summary><p>Salesforce Help says Enterprise Edition and above can get 100,000 Flex Credits with Salesforce Foundations, and some editions list more. Check your order form.</p></details>
@@ -231,6 +237,7 @@ permalink: /agentforce-pricing-calculator/
       <li><a href="https://www.salesforce.com/en-us/wp-content/uploads/sites/4/assets/pdf/agentforce/Flex-Credits-Rate-Card-11.3.2026.pdf" rel="noopener" target="_blank">Salesforce: Flex Credits rate card, updated 3 November 2026</a> (credits per usage type)</li>
       <li><a href="https://www.salesforce.com/sales/pricing/add-ons/" rel="noopener" target="_blank">Salesforce: Sales add-ons</a> and <a href="https://www.salesforce.com/service/ai/pricing/" rel="noopener" target="_blank">Service AI pricing</a></li>
       <li><a href="https://help.salesforce.com/s/articleView?id=004811240&amp;type=1" rel="noopener" target="_blank">Salesforce Help: Agentforce pricing</a> ($2 per conversation, included credits)</li>
+      <li><a href="https://help.salesforce.com/s/articleView?id=ai.usage_flex_credits.htm&amp;type=5" rel="noopener" target="_blank">Salesforce Help: Flex Credits billable usage types</a> (2,000-token prompt units; checked 29 November 2026)</li>
       <li><a href="https://help.salesforce.com/s/articleView?id=ai.data_library_billing.htm&amp;type=5" rel="noopener" target="_blank">Salesforce Help: Data Library billing</a></li>
     </ul>
     <p class="c-small">Pricing page and rate card checked on 29 November 2026; Help articles on 27 November 2026. If a figure here differs from Salesforce's page, Salesforce is right.</p>
@@ -250,7 +257,7 @@ permalink: /agentforce-pricing-calculator/
 <script>
 (function(){
   var PACK=500, PER=100000, ACT=20, VOICE=30, CONV=2, ADDON=150;
-  var ids=['conv','apc','voice','users','upm','incl','data','prompts','ptier'], chk=['addonOnly'];
+  var ids=['conv','apc','voice','users','upm','incl','data','prompts','ptok','ptier'], chk=['addonOnly'];
   var el=function(i){return document.getElementById(i)};
   var usd=function(n){var c=Math.round(n*100)/100;return '$'+(c%1?c.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):c.toLocaleString('en-US'))};
   var num=function(n){return (Math.round(n*100)/100).toLocaleString('en-US',{maximumFractionDigits:2})};
@@ -262,7 +269,7 @@ permalink: /agentforce-pricing-calculator/
     chk.forEach(function(i){if(h.has(i))el(i).checked=h.get(i)==='1'});
   }catch(e){}
   function calc(){
-    var prompts=v('prompts'), ptier=v('ptier')||4, promptCredits=prompts*ptier;
+    var prompts=v('prompts'), ptier=v('ptier')||4, punits=Math.max(1,Math.ceil((v('ptok')||2000)/2000)), promptCredits=prompts*punits*ptier;
     var conv=v('conv'), apc=v('apc'), vp=Math.min(v('voice'),100)/100, users=v('users'), upm=v('upm'), incl=v('incl'), data=v('data');
     var actions=conv*apc, vActs=actions*vp, tActs=actions-vActs;
     var custCredits=tActs*ACT+vActs*VOICE+promptCredits;
@@ -276,14 +283,14 @@ permalink: /agentforce-pricing-calculator/
     var flex=custBill/PER*PACK+data, convCost=conv*CONV+data;
     var totA=flex+empA, totB=convCost+empB, voiceOn=vp>0;
     el('flexOut').innerHTML=usd(totA)+' <small>/mo</small>';
-    el('flexMath').innerHTML=(prompts?'Agents and prompts: ':'Customers: ')+'<code>'+num(tActs)+'</code> text actions × 20 + <code>'+num(vActs)+'</code> voice × 30'+(prompts?' + <code>'+num(prompts)+'</code> prompts × '+ptier:'')+' = <code>'+num(custCredits)+'</code> credits'+(incl?' − '+num(Math.min(incl,custCredits))+' included':'')+' → '+usd(custBill/PER*PACK)+(data?' + '+usd(data)+' Data 360':'')+(users?'. Employees: '+usd(empA):'')+'. Yearly about '+usd(totA*12)+'.';
-    el('convOut').innerHTML=voiceOn?'<small>not listed for voice</small>':usd(totB)+' <small>/mo</small>';
+    el('flexMath').innerHTML=(prompts?'Agents and prompts: ':'Customers: ')+'<code>'+num(tActs)+'</code> text actions × 20 + <code>'+num(vActs)+'</code> voice × 30'+(prompts?' + <code>'+num(prompts)+'</code> prompt runs × '+punits+' unit'+(punits>1?'s':'')+' × '+ptier:'')+' = <code>'+num(custCredits)+'</code> credits'+(incl?' − '+num(Math.min(incl,custCredits))+' included':'')+' → '+usd(custBill/PER*PACK)+(data?' + '+usd(data)+' Data 360':'')+(users?'. Employees: '+usd(empA):'')+'. Yearly about '+usd(totA*12)+'.';
+    el('convOut').innerHTML=voiceOn?'<small>not listed for voice</small>':usd(totB)+(prompts?' <small>+ prompts</small>':' <small>/mo</small>');
     el('convMath').innerHTML=voiceOn?'Salesforce lists per-conversation pricing for customer-facing agents but does not list Agentforce Voice under it. Set voice to 0% to compare text agents.':('Customers: <code>'+num(conv)+'</code> conversations × $2 = '+usd(conv*CONV)+(data?' + '+usd(data)+' Data 360':'')+(users?'. Employees on the add-on: '+usd(empB):'')+(prompts?'. Prompt runs are not priced here: Flex Credits are not used in a Conversations org, so check how your contract bills prompts':'')+'. Yearly about '+usd(totB*12)+'.');
     el('empOut').innerHTML=users?usd(empA)+' / '+usd(empB)+' <small>A / B</small>':'<small>no employees entered</small>';
     var empNote=addonOnly?'Priced on the add-on only, as ticked.':('In a Flex Credits org employees can instead use credits: '+num(users*upm)+' actions × 20 = '+num(empCredits)+' credits → '+usd(empFlexA)+' after included credits; the cheaper option is used.');
     el('empMath').innerHTML=users?('Add-on: <code>'+num(users)+'</code> users × $150 = '+usd(empAddon)+' a month, billed annually (Salesforce lists it as unmetered employee usage for eligible actions). '+empNote+' Per user, the add-on equals Flex Credits at 1,500 text actions a month.'):'Enter employees to compare the $150 per user add-on with Flex Credits.';
     var fb=el('optFlex'), cb=el('optConv');
-    var tie=Math.abs(totA-totB)<0.005;fb.classList.toggle('best',conv>0&&!tie&&(voiceOn||totA<totB)); cb.classList.toggle('best',conv>0&&!voiceOn&&!tie&&totB<totA);
+    var tie=Math.abs(totA-totB)<0.005, unk=prompts>0&&!voiceOn;fb.classList.toggle('best',conv>0&&!tie&&!unk&&(voiceOn||totA<totB)); cb.classList.toggle('best',conv>0&&!voiceOn&&!tie&&!unk&&totB<totA);
     var ins;
     if(!conv){ins='Enter customer conversations to compare a Flex Credits org with a Conversations org.'}
     else if(voiceOn){
@@ -293,6 +300,7 @@ permalink: /agentforce-pricing-calculator/
       var extra=totA-(tb/PER*PACK+data+tEmp);
       ins='With voice actions only Option A applies at list price. Compared with the same actions as text, voice adds <b>'+usd(extra)+'</b> a month here'+(incl?', after included credits':'')+'.';
     }
+    else if(prompts){ins='With prompt runs entered, only Option A is complete: <b>'+usd(totA)+' a month</b>. Option B leaves prompts out because a Conversations org does not use Flex Credits, so we don\'t pick a winner. Set prompt runs to 0 to compare the two.'}
     else{
       var cheaper=totA<totB?'a Flex Credits org (A)':'a Conversations org (B)', diff=Math.abs(totB-totA);
       if(Math.abs(totA-totB)<0.005){ins='For this usage both options cost the same: <b>'+usd(totA)+' a month</b>.';}
@@ -300,7 +308,7 @@ permalink: /agentforce-pricing-calculator/
     }
     el('insight').innerHTML=ins;
     el('optEmp').hidden=!users;
-    var bar=document.getElementById('apBar'); if(bar){bar.querySelector('[data-a]').textContent=usd(totA); bar.querySelector('[data-b]').textContent=voiceOn?'n/a':usd(totB);}
+    var bar=document.getElementById('apBar'); if(bar){bar.querySelector('[data-a]').textContent=usd(totA); bar.querySelector('[data-b]').textContent=voiceOn?'n/a':usd(totB)+(prompts?' + prompts':'');}
     try{var p=new URLSearchParams();ids.forEach(function(i){p.set(i,el(i).value)});chk.forEach(function(i){p.set(i,el(i).checked?'1':'0')});history.replaceState(null,'','#'+p.toString())}catch(e){}
   }
   ids.concat(chk).forEach(function(i){el(i).addEventListener('input',calc);el(i).addEventListener('change',calc)});
