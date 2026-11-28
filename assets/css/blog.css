@@ -494,3 +494,17 @@ body.blog-light-theme .fdis { margin: 0; background: #f8f9fa; }
   white-space: normal; overflow-wrap: anywhere; font-size: .86em;
 }
 .article-content h3 code { font-size: .9em; }
+
+/* Error messages wrap instead of scrolling; code blocks still scroll. */
+.article-content .language-text pre { white-space: pre-wrap; word-break: break-word; }
+/* Phones: each table row becomes a card, each cell labelled with its column (labels set by blog-post.html). */
+@media (max-width: 600px) {
+  .article-content table.stacked, .article-content table.stacked tbody, .article-content table.stacked tr, .article-content table.stacked td { display: block; width: 100%; }
+  .article-content table.stacked { overflow: visible; border: 0; }
+  .article-content table.stacked thead { display: none; }
+  .article-content table.stacked tr { margin-bottom: .9rem; border: 1px solid #dadce0; border-radius: 8px; padding: .35rem 0; }
+  .article-content table.stacked td { border-bottom: 0; padding: .45rem .9rem; font-size: 1rem; }
+  .article-content table.stacked td:first-child { font-weight: 650; color: #202124; }
+  .article-content table.stacked td[data-label]:not(:first-child)::before { content: attr(data-label) ": "; font-weight: 650; color: #202124; }
+}
+

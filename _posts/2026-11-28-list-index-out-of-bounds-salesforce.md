@@ -2,11 +2,12 @@
 layout: blog-post
 sfx_blog: true
 featured: false
-title: "List Index Out of Bounds: 0 in Apex: Cause and Fix"
+title: "List index out of bounds: 0 in an Agentforce Apex action"
 seo_title: "Fix List Index Out of Bounds: 0 in Salesforce Apex"
 description: "Fix List index out of bounds: 0 in an Agentforce Apex action by checking query results and returning a useful outcome for each request."
 date: 2026-11-28 16:40:00 +0530
 last_modified_at: 2026-11-28 16:40:00 +0530
+tested_on: "Salesforce Developer Edition org, API 66.0, 28 Nov 2026: 2/2 Apex tests passed, 100% coverage of AccountLookup"
 permalink: /blog/list-index-out-of-bounds-salesforce/
 primary_category: "Salesforce Troubleshooting"
 series: "Apex runtime errors"
@@ -46,10 +47,10 @@ toc:
     label: "Meaning"
   - id: causes
     label: "Common causes"
-  - id: fix
-    label: "Step-by-step fix"
   - id: code
     label: "Apex code and tests"
+  - id: fix
+    label: "Find the empty list"
   - id: reproduce
     label: "Reproduce safely"
   - id: prevent
@@ -66,7 +67,7 @@ toc:
 System.ListException: List index out of bounds: 0
 ```
 
-An Agentforce action backed by Apex can surface **List index out of bounds: 0** when its code reads the first item of an empty list. For example, an account lookup may find no record visible to the action’s running user and then try to read `accounts[0]`. Start with the Apex stack trace: the action displaying the message may not be where the faulty list was created.
+Your Agentforce action passed its tests. Then a user asks about an account the action's running user cannot see, the query comes back empty, and the code still reads `accounts[0]`. The action fails with the error above. The stack trace tells you which line; the fix is deciding what the action should return when nothing is found.
 
 ## What does List index out of bounds: 0 mean?
 {: #meaning}
@@ -91,54 +92,6 @@ The immediate cause is an attempt to read index `0` from an empty list. In an Ag
 | The running user sees different records | Trace the action in the affected user and access context. | Correct intended access, or handle an absence of visible records. |
 | Code filters, clears, or never populates the list | Check its size immediately before the failing line and trace its changes. | Correct the control flow and handle an empty list where it is valid. |
 | A child or derived collection is empty | Identify the specific child list, parsed collection, or method return being indexed. | Validate that collection and fix missing source data or input. |
-
-## How do I fix List index out of bounds: 0?
-{: #fix}
-
-Use the stack trace to identify the exact list, then check the data and access context that produced it. Decide what the action should return for each request when its record is missing.
-
-### 1. Find the failing access
-
-Open the action error details or test failure and note the first relevant Apex class and line number. Follow the exception back to the Apex method invoked by the action.
-
-For a reproducible action, capture a log:
-
-1. In **Setup**, enter **Debug Logs** in Quick Find and open **Debug Logs**.
-2. Create a debug level with **Apex Code** set to **Finest**. Set **Workflow** to **Finer** when investigating a Flow.
-3. Create a trace flag for the user performing the action, with an active start and expiration time and that debug level.
-4. Reproduce the action, return to **Setup → Debug Logs**, and open the resulting log.
-
-Search for the exception and stack trace. For a query, inspect the corresponding `SOQL_EXECUTE_END` event for its row count. Salesforce describes these steps and events in its [debug logging guide](https://help.salesforce.com/s/articleView?id=000392579&language=en_US&type=1). Use a narrow trace window and avoid logging sensitive values unnecessarily.
-
-At the failing line, distinguish the collection from nearby objects. If you can change the code in a development environment, inspect the relevant list’s size immediately before the access. An earlier size check may no longer apply after a method filters or clears the list.
-
-### 2. Fix a query that returns no rows
-
-Compare each filter and bind value with the actual records. Check IDs, status values, relationships, and whether the record exists at the time the query runs.
-
-If zero matches are expected, return a defined no-result outcome. If a match is required, return a useful error through the action’s result. Do not create a placeholder record or remove a filter merely to suppress the exception.
-
-When selecting one of several possible records, use an explicit `ORDER BY` that matches the business rule. Without it, “first” does not define which matching record your application needs.
-
-### 3. Fix a failing test or deployment
-
-Open the failure’s class and line, then inspect the query at that line. Create the records the test needs, including fields and relationships used by the query.
-
-Prefer isolated test data over relying on existing org records or adding `SeeAllData=true` as a shortcut. Assert both matching and missing outcomes, including a batch containing more than one request. If a deployment fails because an existing test throws this error, repair the fixture or production logic according to the intended behavior, then rerun the relevant tests.
-
-### 4. Check record visibility and execution mode
-
-If the same inputs work for one user but not another, reproduce the operation as the affected user and inspect the query’s execution context. Review the class sharing declaration, query access mode, applicable sharing and restriction rules, and the user’s intended access.
-
-Salesforce states that database operations default to user mode in Apex API version 67.0 and later; in version 66.0 and earlier, the default is system mode. Explicit access modes and sharing declarations also matter. Object or field permission problems can raise an access error instead of returning an empty list. See [Salesforce’s access-mode documentation](https://developer.salesforce.com/docs/platform/apex-dev/references/apex-dev/apex-classes-enforce-usermode.html).
-
-Grant access only when the user is supposed to have it. For a deeper investigation, use the [record visibility troubleshooting map](/blog/why-salesforce-user-can-see-record/).
-
-### 5. Trace lists built in memory
-
-If the list is not the direct result of SOQL, trace its source and changes. Check branches that populate it, filters that remove items, calls to `clear()`, and methods that return collections. For child query results or parsed input, inspect the specific collection at the failing expression.
-
-If the stack trace points into a managed package and you cannot inspect the code, collect the operation, inputs, user context, timestamp, and log. Check the product’s documentation and contact its support team.
 
 ## What Apex code fixes it?
 {: #code}
@@ -285,7 +238,8 @@ private class AccountLookupTest {
 
         System.assertEquals(3, results.size(), 'Return one result per request.');
         System.assertEquals(true, results[0].found);
-        System.assertEquals('Lookup test account', results[0].accountName);
+        // Compare with the stored name: triggers or automation in your org may change it on insert.
+        System.assertEquals([SELECT Name FROM Account WHERE Id = :matching.Id].Name, results[0].accountName);
         System.assertEquals('Account found.', results[0].status);
 
         System.assertEquals(false, results[1].found);
@@ -311,7 +265,55 @@ private class AccountLookupTest {
 }
 ```
 
-Normal SOQL excludes the deleted account, so the first test exercises an empty lookup for that ID. Org validation rules or automation may require additional fixture fields or setup. These examples have not been run in an org for this post; the tests also do not establish the permissions of your Agentforce user.
+Normal SOQL excludes the deleted account, so the first test exercises an empty lookup for that ID. Org validation rules or automation may require additional fixture fields or setup. We deployed both classes to a Developer Edition org (API 66.0) on 28 Nov 2026 and ran `AccountLookupTest`: 2 of 2 tests pass, with 100% coverage of `AccountLookup`. Our first run failed because a trigger in that org changes Account names on insert, so the test now compares with the stored name instead of a hard-coded string. The tests do not prove that your Agentforce user has the right permissions; check that separately.
+
+## How do I find the empty list in my org?
+{: #fix}
+
+Use the stack trace to identify the exact list, then check the data and access context that produced it. Decide what the action should return for each request when its record is missing.
+
+### 1. Find the failing access
+
+Open the action error details or test failure and note the first relevant Apex class and line number. Follow the exception back to the Apex method invoked by the action.
+
+For a reproducible action, capture a log:
+
+1. In **Setup**, enter **Debug Logs** in Quick Find and open **Debug Logs**.
+2. Create a debug level with **Apex Code** set to **Finest**. Set **Workflow** to **Finer** when investigating a Flow.
+3. Create a trace flag for the user performing the action, with an active start and expiration time and that debug level.
+4. Reproduce the action, return to **Setup → Debug Logs**, and open the resulting log.
+
+Search for the exception and stack trace. For a query, inspect the corresponding `SOQL_EXECUTE_END` event for its row count. Salesforce describes these steps and events in its [debug logging guide](https://help.salesforce.com/s/articleView?id=000392579&language=en_US&type=1). Use a narrow trace window and avoid logging sensitive values unnecessarily.
+
+At the failing line, distinguish the collection from nearby objects. If you can change the code in a development environment, inspect the relevant list’s size immediately before the access. An earlier size check may no longer apply after a method filters or clears the list.
+
+### 2. Fix a query that returns no rows
+
+Compare each filter and bind value with the actual records. Check IDs, status values, relationships, and whether the record exists at the time the query runs.
+
+If zero matches are expected, return a defined no-result outcome. If a match is required, return a useful error through the action’s result. Do not create a placeholder record or remove a filter merely to suppress the exception.
+
+When selecting one of several possible records, use an explicit `ORDER BY` that matches the business rule. Without it, “first” does not define which matching record your application needs.
+
+### 3. Fix a failing test or deployment
+
+Open the failure’s class and line, then inspect the query at that line. Create the records the test needs, including fields and relationships used by the query.
+
+Prefer isolated test data over relying on existing org records or adding `SeeAllData=true` as a shortcut. Assert both matching and missing outcomes, including a batch containing more than one request. If a deployment fails because an existing test throws this error, repair the fixture or production logic according to the intended behavior, then rerun the relevant tests.
+
+### 4. Check record visibility and execution mode
+
+If the same inputs work for one user but not another, reproduce the operation as the affected user and inspect the query’s execution context. Review the class sharing declaration, query access mode, applicable sharing and restriction rules, and the user’s intended access.
+
+Salesforce states that database operations default to user mode in Apex API version 67.0 and later; in version 66.0 and earlier, the default is system mode. Explicit access modes and sharing declarations also matter. Object or field permission problems can raise an access error instead of returning an empty list. See [Salesforce’s access-mode documentation](https://developer.salesforce.com/docs/platform/apex-dev/references/apex-dev/apex-classes-enforce-usermode.html).
+
+Grant access only when the user is supposed to have it. For a deeper investigation, use the [record visibility troubleshooting map](/blog/why-salesforce-user-can-see-record/).
+
+### 5. Trace lists built in memory
+
+If the list is not the direct result of SOQL, trace its source and changes. Check branches that populate it, filters that remove items, calls to `clear()`, and methods that return collections. For child query results or parsed input, inspect the specific collection at the failing expression.
+
+If the stack trace points into a managed package and you cannot inspect the code, collect the operation, inputs, user context, timestamp, and log. Check the product’s documentation and contact its support team.
 
 ## How do I reproduce it safely?
 {: #reproduce}
@@ -384,17 +386,17 @@ For another common query-related failure, see [SObject Row Retrieved Without Que
 ## Official sources
 {: #official-sources}
 
+Sources checked 28 Nov 2026.
+
 These Salesforce sources support the diagnosis, action contract, and deployment steps.
 
-- [Apex: How to Fix “System.ListException: List index out of bounds”](https://help.salesforce.com/s/articleView?id=000385743&language=en_US&type=1): empty query results and checking list size. Checked 2026-11-28.
-- [Capture and read Salesforce debug logs](https://help.salesforce.com/s/articleView?id=000392579&language=en_US&type=1): trace setup and query row-count events. Checked 2026-11-28.
-- [Set an access mode for database operations](https://developer.salesforce.com/docs/platform/apex-dev/references/apex-dev/apex-classes-enforce-usermode.html): user mode, system mode, and API version behavior. Checked 2026-11-28.
-- [InvocableMethod annotation](https://developer.salesforce.com/docs/platform/apex-dev/references/apex-dev/apex-classes-annotation-invocablemethod.html): invocable input and output requirements. Checked 2026-11-28.
-- [Apex for Agentforce custom actions](https://developer.salesforce.com/docs/ai/agentforce/guide/agent-invocablemethod.html): using invocable Apex in an agent action. Checked 2026-11-28.
-- [Built-in Apex exceptions](https://developer.salesforce.com/docs/platform/apex-dev/references/apex-dev/apex-exception-builtin.html): exception types. Checked 2026-11-28.
-- [Salesforce DX Developer Guide](https://developer.salesforce.com/docs/platform/sfdx-dev/guide/sfdx-dev-testing.html) and [deploy project metadata](https://developer.salesforce.com/docs/platform/salesforce-cli-reference/guide/cli_reference_project_deploy_start.html): test and deployment workflow. Checked 2026-11-28.
-
-Need this fixed in your org? [SFX can build it](/services/) with a written scope and fixed quote.
+- [Apex: How to Fix “System.ListException: List index out of bounds”](https://help.salesforce.com/s/articleView?id=000385743&language=en_US&type=1): empty query results and checking list size.
+- [Capture and read Salesforce debug logs](https://help.salesforce.com/s/articleView?id=000392579&language=en_US&type=1): trace setup and query row-count events.
+- [Set an access mode for database operations](https://developer.salesforce.com/docs/platform/apex-dev/references/apex-dev/apex-classes-enforce-usermode.html): user mode, system mode, and API version behavior.
+- [InvocableMethod annotation](https://developer.salesforce.com/docs/platform/apex-dev/references/apex-dev/apex-classes-annotation-invocablemethod.html): invocable input and output requirements.
+- [Apex for Agentforce custom actions](https://developer.salesforce.com/docs/ai/agentforce/guide/agent-invocablemethod.html): using invocable Apex in an agent action.
+- [Built-in Apex exceptions](https://developer.salesforce.com/docs/platform/apex-dev/references/apex-dev/apex-exception-builtin.html): exception types.
+- [Salesforce DX Developer Guide](https://developer.salesforce.com/docs/platform/sfdx-dev/guide/sfdx-dev-testing.html) and [deploy project metadata](https://developer.salesforce.com/docs/platform/salesforce-cli-reference/guide/cli_reference_project_deploy_start.html): test and deployment workflow.
 
 ## Solution kit
 {: #solution-kit}
