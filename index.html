@@ -244,7 +244,7 @@ nav.dnav a:hover{color:var(--t);}
 
 /* ─── HERO ─── */
 #hero{
-  min-height:100vh;
+  min-height:min(100vh,860px);
   padding-top:58px;          /* clear fixed header */
   padding-bottom:5rem;
   position:relative;z-index:1;
@@ -273,8 +273,8 @@ h1.hero-h{
   letter-spacing:-.03em;margin-bottom:1.5rem;
 }
 .hero-sub{
-  font-size:.925rem;font-weight:300;line-height:1.82;color:var(--t2);
-  max-width:400px;margin-bottom:2.5rem;
+  font-size:1.25rem;font-weight:400;line-height:1.55;color:#d4d4d8;
+  max-width:520px;margin-bottom:2.5rem;
 }
 .hero-btns{display:flex;gap:.7rem;flex-wrap:wrap;}
 .hero-trust{
@@ -905,7 +905,7 @@ a.prod-shot:hover{border-color:rgba(var(--pc),.45);transform:translateY(-2px);}
       <a href="/chatbot/" class="btn-o"><span class="live"></span>&nbsp;Ask Krrish</a>
     </div>
     <div class="hero-trust r d4">
-      <span><i class="bi bi-cpu"></i> Salesforce + AI only</span>
+      <span><i class="bi bi-cpu"></i> Salesforce + AI services</span>
       <span class="htd">·</span>
       <span><i class="bi bi-file-earmark-text"></i> Written scope and fixed quote</span>
       <span class="htd">·</span>
@@ -928,13 +928,13 @@ a.prod-shot:hover{border-color:rgba(var(--pc),.45);transform:translateY(-2px);}
     <div class="kc-msgs">
       <div class="km u">My trigger is hitting governor limits on bulk insert. What's wrong?</div>
       <div class="km k">
-        Classic bulk issue — you're likely doing <strong>DML or SOQL inside a loop</strong>.<br><br>
+        Classic bulk issue. You're likely doing <strong>DML or SOQL inside a loop</strong>.<br><br>
         Move your query outside:<br>
         <code>Map&lt;Id,Account&gt; accMap = new Map&lt;Id,Account&gt;([SELECT Id FROM Account WHERE ...]);</code><br><br>
         Then loop over <code>Trigger.new</code> and reference the map. This keeps you within the <strong>100 SOQL / 150 DML</strong> limits.
       </div>
       <div class="km u">Can you show me the full handler pattern?</div>
-      <div class="km k">Of course — here's a <strong>TriggerHandler architecture</strong> with a dispatcher, handler interface, and bulk-safe implementation. Want Apex or a Flow alternative?</div>
+      <div class="km k">Of course. Here's a <strong>TriggerHandler architecture</strong> with a dispatcher, handler interface, and bulk-safe implementation. Want Apex or a Flow alternative?</div>
     </div>
     <div class="kc-chips">
       <span class="chip">Apex trigger help</span>
@@ -959,82 +959,6 @@ a.prod-shot:hover{border-color:rgba(var(--pc),.45);transform:translateY(-2px);}
 </section>
 
 <!-- ═══ PRODUCTS ═══ -->
-<section id="products">
-  <div class="wrap">
-    <div class="label r">Our Products</div>
-    <h2 class="r d1">Software we build<br><strong>and run every day.</strong></h2>
-    <p class="desc r d2" style="margin-bottom:3.5rem;">Five live products, built and maintained by the same team that delivers client projects.</p>
-
-    <article class="prod r d2" id="travel-manager" style="--pc:34,197,94;">
-      <div class="prod-copy">
-        <div class="prod-head"><span class="prod-ic" style="background:linear-gradient(140deg,#22c55e,#0f766e);"><i class="bi bi-car-front-fill"></i></span><div><span class="prod-kind">Business software</span><h3>SFX Travel Manager</h3></div></div>
-        <p class="prod-lead">Booking, duty slip, driver, fleet, GST invoice, payment and agent/vendor khata software for Indian travel agencies and taxi operators.</p>
-        <ul class="prod-points"><li>From customer request to vehicle and driver assignment</li><li>Duty slips, GST invoices and payments in one place</li><li>Agent and vendor khata, fleet and reports</li></ul>
-        <a href="/travel-manager/" class="btn-w">Explore Travel Manager &rarr;</a>
-      </div>
-      <a class="prod-shot" href="/travel-manager/" tabindex="-1" aria-hidden="true"><span class="prod-bar"><i></i><i></i><i></i><em>sfx travel manager</em></span><img src="/assets/images/campaign/built/travel-manager.webp" width="960" height="600" loading="lazy" decoding="async" alt=""></a>
-    </article>
-
-    <article class="prod prod--flip r d2" id="grove" style="--pc:34,197,94;">
-      <div class="prod-copy">
-        <div class="prod-head"><span class="prod-ic" style="background:linear-gradient(140deg,#16a34a,#065f46);"><i class="bi bi-tree-fill"></i></span><div><span class="prod-kind">Learning platform</span><h3>SFX Grove</h3></div></div>
-        <p class="prod-lead">A guided Salesforce residency: stage-by-stage modules, daily missions, reviewed projects and a public builder portfolio.</p>
-        <ul class="prod-points"><li>Structured path from data model to Apex</li><li>Every project reviewed, every badge earned</li><li>A public portfolio learners can share with employers</li></ul>
-        <a href="https://grove.sfxsupport.com" class="btn-w">Explore SFX Grove &rarr;</a>
-      </div>
-      <div class="prod-shot prod-shot--video"><span class="prod-bar"><i></i><i></i><i></i><em>grove.sfxsupport.com</em></span><video controls preload="none" playsinline poster="/assets/images/grove/demo-poster.jpg" aria-label="A tour of the SFX Grove learning platform"><source src="/assets/videos/grove-demo.mp4" type="video/mp4"></video></div>
-    </article>
-
-    <article class="prod r d2" id="forge" style="--pc:249,115,22;">
-      <div class="prod-copy">
-        <div class="prod-head"><span class="prod-ic" style="background:linear-gradient(140deg,#f97316,#c2410c);"><i class="bi bi-hammer"></i></span><div><span class="prod-kind">Apex practice</span><h3>SFX Forge</h3></div></div>
-        <p class="prod-lead">129 Salesforce Apex problems across triggers, SOQL, SOSL and core Apex. Write real Apex, run it against a real org and get pass/fail feedback.</p>
-        <ul class="prod-points"><li>Real org execution, not multiple choice</li><li>Hints and solutions when you are stuck</li><li>Built for interview preparation</li></ul>
-        <a href="https://forge.sfxsupport.com/" class="btn-w">Start practising &rarr;</a>
-      </div>
-      <a class="prod-shot" href="https://forge.sfxsupport.com/" tabindex="-1" aria-hidden="true"><span class="prod-bar"><i></i><i></i><i></i><em>forge.sfxsupport.com</em></span><img src="/assets/images/campaign/built/forge.webp" width="960" height="600" loading="lazy" decoding="async" alt=""></a>
-    </article>
-
-    <article class="prod prod--flip r d2" id="ask-krrish" style="--pc:234,88,12;">
-      <div class="prod-copy">
-        <div class="prod-head"><span class="prod-ic" style="background:linear-gradient(140deg,#ea580c,#9a3412);">K</span><div><span class="prod-kind">AI assistant</span><h3>Ask Krrish</h3></div></div>
-        <p class="prod-lead">An AI assistant built for Salesforce. Ask anything from a basic SOQL question to an architecture decision, and get answers with code.</p>
-        <ul class="prod-points"><li>Apex, SOQL, Flow, LWC and integration help</li><li>Debugging guidance and best practices</li><li>Sign in with Google and start</li></ul>
-        <a href="/chatbot/" class="btn-w"><span class="live"></span>&nbsp;Open Ask Krrish &rarr;</a>
-      </div>
-      <div class="prod-shot prod-mock"><span class="prod-bar"><i></i><i></i><i></i><em>sfxsupport.com/chatbot</em></span>
-        <div class="mock-chat">
-          <p class="mu">When should I use a Queueable instead of a future method?</p>
-          <div class="mk"><p>Use <strong>Queueable</strong> when you need to:</p><ul><li>pass non-primitive types, like sObjects</li><li>chain jobs or monitor them by job Id</li><li>call out from a chained, async context</li></ul><p>Future methods are fine for simple, fire-and-forget callouts.</p></div>
-          <p class="mu">Show me a Queueable that updates Accounts.</p>
-          <div class="mk"><code>public class AccountJob implements Queueable { … }</code></div>
-        </div>
-      </div>
-    </article>
-
-    <article class="prod r d2" id="debug-analyzer" style="--pc:99,102,241;">
-      <div class="prod-copy">
-        <div class="prod-head"><span class="prod-ic" style="background:linear-gradient(140deg,#6366f1,#4338ca);"><i class="bi bi-stars"></i></span><div><span class="prod-kind">Chrome extension + AI</span><h3>SFX Debug Log Analyzer</h3></div></div>
-        <p class="prod-lead">Enable Apex debug logging in one click, capture logs automatically and get an AI explanation without leaving Salesforce.</p>
-        <ul class="prod-points"><li>Find SOQL and DML inside loops</li><li>Spot governor limit pressure and slow methods</li><li>Trace where a field value changed</li></ul>
-        <a href="/debug-log-analyzer/" class="btn-w">Open Analyzer &rarr;</a>
-      </div>
-      <div class="prod-shot prod-mock"><span class="prod-bar"><i></i><i></i><i></i><em>sample analysis</em></span>
-        <div class="mock-log">
-          <div class="ml-head"><span>AccountTrigger · bulk update · 200 records</span><span>4.2 s</span></div>
-          <div class="ml-row bad"><b>●</b><div><strong>SOQL inside a loop</strong><small>AccountTriggerHandler.cls, line 42 · 101 queries</small></div></div>
-          <div class="ml-row warn"><b>●</b><div><strong>CPU time near the limit</strong><small>9,420 ms of 10,000 ms</small></div></div>
-          <div class="ml-row warn"><b>●</b><div><strong>Field changed twice</strong><small>Account.Rating · Flow, then trigger</small></div></div>
-          <div class="ml-row ok"><b>●</b><div><strong>Suggested fix</strong><small>Query once before the loop and read from a Map</small></div></div>
-        </div>
-      </div>
-    </article>
-  </div>
-</section>
-
-<hr class="dv">
-
-<!-- ═══ WHAT WE DO ═══ -->
 <section id="what">
   <div class="wrap">
     <div class="wg">
@@ -1122,6 +1046,82 @@ a.prod-shot:hover{border-color:rgba(var(--pc),.45);transform:translateY(-2px);}
 <hr class="dv">
 
 <!-- ═══ FAQ ═══ -->
+<section id="products">
+  <div class="wrap">
+    <div class="label r">Also from SFX</div>
+    <h2 class="r d1">Our own software,<br><strong>separate from client work.</strong></h2>
+    <p class="desc r d2" style="margin-bottom:3.5rem;">Products we build and run ourselves. Some are outside Salesforce, like the travel software below; our client work is Salesforce + AI only.</p>
+
+    <article class="prod r d2" id="travel-manager" style="--pc:34,197,94;">
+      <div class="prod-copy">
+        <div class="prod-head"><span class="prod-ic" style="background:linear-gradient(140deg,#22c55e,#0f766e);"><i class="bi bi-car-front-fill"></i></span><div><span class="prod-kind">Business software</span><h3>SFX Travel Manager</h3></div></div>
+        <p class="prod-lead">Booking, duty slip, driver, fleet, GST invoice, payment and agent/vendor khata software for Indian travel agencies and taxi operators.</p>
+        <ul class="prod-points"><li>From customer request to vehicle and driver assignment</li><li>Duty slips, GST invoices and payments in one place</li><li>Agent and vendor khata, fleet and reports</li></ul>
+        <a href="/travel-manager/" class="btn-w">Explore Travel Manager &rarr;</a>
+      </div>
+      <a class="prod-shot" href="/travel-manager/" tabindex="-1" aria-hidden="true"><span class="prod-bar"><i></i><i></i><i></i><em>sfx travel manager</em></span><img src="/assets/images/campaign/built/travel-manager.webp" width="960" height="600" loading="lazy" decoding="async" alt=""></a>
+    </article>
+
+    <article class="prod prod--flip r d2" id="grove" style="--pc:34,197,94;">
+      <div class="prod-copy">
+        <div class="prod-head"><span class="prod-ic" style="background:linear-gradient(140deg,#16a34a,#065f46);"><i class="bi bi-tree-fill"></i></span><div><span class="prod-kind">Learning platform</span><h3>SFX Grove</h3></div></div>
+        <p class="prod-lead">A guided Salesforce residency: stage-by-stage modules, daily missions, reviewed projects and a public builder portfolio.</p>
+        <ul class="prod-points"><li>Structured path from data model to Apex</li><li>Every project reviewed, every badge earned</li><li>A public portfolio learners can share with employers</li></ul>
+        <a href="https://grove.sfxsupport.com" class="btn-w">Explore SFX Grove &rarr;</a>
+      </div>
+      <div class="prod-shot prod-shot--video"><span class="prod-bar"><i></i><i></i><i></i><em>grove.sfxsupport.com</em></span><video controls preload="none" playsinline poster="/assets/images/grove/demo-poster.jpg" aria-label="A tour of the SFX Grove learning platform"><source src="/assets/videos/grove-demo.mp4" type="video/mp4"></video></div>
+    </article>
+
+    <article class="prod r d2" id="forge" style="--pc:249,115,22;">
+      <div class="prod-copy">
+        <div class="prod-head"><span class="prod-ic" style="background:linear-gradient(140deg,#f97316,#c2410c);"><i class="bi bi-hammer"></i></span><div><span class="prod-kind">Apex practice</span><h3>SFX Forge</h3></div></div>
+        <p class="prod-lead">129 Salesforce Apex problems across triggers, SOQL, SOSL and core Apex. Write real Apex, run it against a real org and get pass/fail feedback.</p>
+        <ul class="prod-points"><li>Real org execution, not multiple choice</li><li>Hints and solutions when you are stuck</li><li>Built for interview preparation</li></ul>
+        <a href="https://forge.sfxsupport.com/" class="btn-w">Start practising &rarr;</a>
+      </div>
+      <a class="prod-shot" href="https://forge.sfxsupport.com/" tabindex="-1" aria-hidden="true"><span class="prod-bar"><i></i><i></i><i></i><em>forge.sfxsupport.com</em></span><img src="/assets/images/campaign/built/forge.webp" width="960" height="600" loading="lazy" decoding="async" alt=""></a>
+    </article>
+
+    <article class="prod prod--flip r d2" id="ask-krrish" style="--pc:234,88,12;">
+      <div class="prod-copy">
+        <div class="prod-head"><span class="prod-ic" style="background:linear-gradient(140deg,#ea580c,#9a3412);">K</span><div><span class="prod-kind">AI assistant</span><h3>Ask Krrish</h3></div></div>
+        <p class="prod-lead">An AI assistant built for Salesforce. Ask anything from a basic SOQL question to an architecture decision, and get answers with code.</p>
+        <ul class="prod-points"><li>Apex, SOQL, Flow, LWC and integration help</li><li>Debugging guidance and best practices</li><li>Sign in with Google and start</li></ul>
+        <a href="/chatbot/" class="btn-w"><span class="live"></span>&nbsp;Open Ask Krrish &rarr;</a>
+      </div>
+      <div class="prod-shot prod-mock"><span class="prod-bar"><i></i><i></i><i></i><em>sfxsupport.com/chatbot</em></span>
+        <div class="mock-chat">
+          <p class="mu">When should I use a Queueable instead of a future method?</p>
+          <div class="mk"><p>Use <strong>Queueable</strong> when you need to:</p><ul><li>pass non-primitive types, like sObjects</li><li>chain jobs or monitor them by job Id</li><li>call out from a chained, async context</li></ul><p>Future methods are fine for simple, fire-and-forget callouts.</p></div>
+          <p class="mu">Show me a Queueable that updates Accounts.</p>
+          <div class="mk"><code>public class AccountJob implements Queueable { … }</code></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="prod r d2" id="debug-analyzer" style="--pc:99,102,241;">
+      <div class="prod-copy">
+        <div class="prod-head"><span class="prod-ic" style="background:linear-gradient(140deg,#6366f1,#4338ca);"><i class="bi bi-stars"></i></span><div><span class="prod-kind">Chrome extension + AI</span><h3>SFX Debug Log Analyzer</h3></div></div>
+        <p class="prod-lead">Enable Apex debug logging in one click, capture logs automatically and get an AI explanation without leaving Salesforce.</p>
+        <ul class="prod-points"><li>Find SOQL and DML inside loops</li><li>Spot governor limit pressure and slow methods</li><li>Trace where a field value changed</li></ul>
+        <a href="/debug-log-analyzer/" class="btn-w">Open Analyzer &rarr;</a>
+      </div>
+      <div class="prod-shot prod-mock"><span class="prod-bar"><i></i><i></i><i></i><em>sample analysis</em></span>
+        <div class="mock-log">
+          <div class="ml-head"><span>AccountTrigger · bulk update · 200 records</span><span>4.2 s</span></div>
+          <div class="ml-row bad"><b>●</b><div><strong>SOQL inside a loop</strong><small>AccountTriggerHandler.cls, line 42 · 101 queries</small></div></div>
+          <div class="ml-row warn"><b>●</b><div><strong>CPU time near the limit</strong><small>9,420 ms of 10,000 ms</small></div></div>
+          <div class="ml-row warn"><b>●</b><div><strong>Field changed twice</strong><small>Account.Rating · Flow, then trigger</small></div></div>
+          <div class="ml-row ok"><b>●</b><div><strong>Suggested fix</strong><small>Query once before the loop and read from a Map</small></div></div>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<hr class="dv">
+
+<!-- ═══ WHAT WE DO ═══ -->
 <section id="faq">
   <div class="wrap">
     <div style="max-width:400px;margin:0 auto;text-align:center;">
