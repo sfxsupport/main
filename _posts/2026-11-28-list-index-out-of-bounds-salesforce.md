@@ -318,14 +318,14 @@ Normal SOQL excludes the deleted account, so the first test exercises an empty l
 
 Run a small anonymous Apex example in a development org to see the exception without changing records. Then deploy and run the action’s tests in that org.
 
-1. Open your development org and launch **Developer Console** from the **Setup gear** menu. If it is unavailable, an administrator can open Setup, enter **Development** in Quick Find, select **Web Console**, and set **Enable Developer Console** to **Active**. See Salesforce’s [Web Console FAQ](https://developer.salesforce.com/docs/platform/webconsole/guide/faq.html).
+1. Open your development org and choose **Developer Console** from the **Setup gear** menu.
 2. In Developer Console, choose **Debug → Open Execute Anonymous Window**.
 3. Enter the following code and execute it:
 
-```apex
-List<String> values = new List<String>();
-System.debug(values[0]);
-```
+   ```apex
+   List<String> values = new List<String>();
+   System.debug(values[0]);
+   ```
 
 4. Inspect the execution result or log for the list exception. This example performs no database writes.
 5. Create the files in the solution kit, deploy them to the development org, and run `AccountLookupTest`. Confirm that both tests pass.
@@ -392,8 +392,7 @@ These Salesforce sources support the diagnosis, action contract, and deployment 
 - [InvocableMethod annotation](https://developer.salesforce.com/docs/platform/apex-dev/references/apex-dev/apex-classes-annotation-invocablemethod.html): invocable input and output requirements. Checked 2026-11-28.
 - [Apex for Agentforce custom actions](https://developer.salesforce.com/docs/ai/agentforce/guide/agent-invocablemethod.html): using invocable Apex in an agent action. Checked 2026-11-28.
 - [Built-in Apex exceptions](https://developer.salesforce.com/docs/platform/apex-dev/references/apex-dev/apex-exception-builtin.html): exception types. Checked 2026-11-28.
-- [Web Console FAQ](https://developer.salesforce.com/docs/platform/webconsole/guide/faq.html): enabling Developer Console. Checked 2026-11-28.
-- [Run Apex tests with Salesforce CLI](https://developer.salesforce.com/docs/platform/sfdx-dev/guide/sfdx-dev-testing.html) and [deploy project metadata](https://developer.salesforce.com/docs/platform/salesforce-cli-reference/guide/cli_reference_project_deploy_start.html): test and deployment workflow. Checked 2026-11-28.
+- [Salesforce DX Developer Guide](https://developer.salesforce.com/docs/platform/sfdx-dev/guide/sfdx-dev-testing.html) and [deploy project metadata](https://developer.salesforce.com/docs/platform/salesforce-cli-reference/guide/cli_reference_project_deploy_start.html): test and deployment workflow. Checked 2026-11-28.
 
 Need this fixed in your org? [SFX can build it](/services/) with a written scope and fixed quote.
 
