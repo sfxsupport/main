@@ -98,13 +98,24 @@ def check_topics(issues):
             issues.append(("FAIL", path, 0, "R13-topic-research", "post needs topic_research (evidence + demand/ai_fit/gap/timely scores), RULES 2.9"))
             continue
         blk = m.group(1)
-        if not all(re.search(r'"%s":\s*\d' % k, blk) for k in ("demand", "ai_fit", "gap", "timely")) or not re.search(r"^    - ", blk, re.M):
-            issues.append(("FAIL", path, 0, "R13-topic-research", "topic_research needs all four scores and at least one evidence item"))
+        src = re.search(r'^  source:\s*"?([A-Za-z][\w-]*)"?\s*$', blk, re.M)
+        nm = re.search(r"^  new_market:\s*(true|false)\s*$", blk, re.M)
+        scores_ok = all(re.search(r'"?%s"?:\s*\d' % k, blk) for k in ("demand", "ai_fit", "gap", "timely"))
+        ev_items = re.findall(r'^    - \s*"?(.*?)"?\s*$', blk, re.M)
+        ev_ok = bool(ev_items) and all(len(x.strip()) >= 8 for x in ev_items)
+        missing = [n for n, ok in (("source", src), ("new_market (true/false)", nm), ("all four scores", scores_ok),
+                                   ("non-empty evidence items", ev_ok)) if not ok]
+        if missing:
+            issues.append(("FAIL", path, 0, "R13-topic-research", "topic_research is missing: " + ", ".join(missing)))
             continue
-        stamped.append((path, "new_market: true" in blk))
-    last = stamped[-3:]
-    if len(last) == 3 and not any(n for _, n in last):
-        issues.append(("FAIL", last[-1][0], 0, "R13-topic-research", "of the latest three posts, at least one must be new in the market (RULES 2.9)"))
+        stamped.append((path, nm.group(1) == "true"))
+    if len(stamped) >= 3:
+        new = sum(1 for _, n in stamped if n)
+        if new * 3 < len(stamped):
+            issues.append(("FAIL", stamped[-1][0], 0, "R13-topic-research",
+                           f"only {new} of {len(stamped)} posts since {R13_FROM} are new in the market; at least a third must be (RULES 2.9)"))
+        if not any(n for _, n in stamped[-3:]):
+            issues.append(("FAIL", stamped[-1][0], 0, "R13-topic-research", "of the latest three posts, at least one must be new in the market (RULES 2.9)"))
 
 def scan(path, lines, issues):
     for rid, lvl, pat, msg, pfilter in RULES:
