@@ -7,7 +7,7 @@ seo_title: "Fix List Index Out of Bounds: 0 in Salesforce Apex"
 description: "Fix List index out of bounds: 0 in an Agentforce Apex action by checking query results and returning a useful outcome for each request."
 date: 2026-11-28 16:40:00 +0530
 last_modified_at: 2026-11-28 16:40:00 +0530
-tested_on: "Salesforce Developer Edition org, API 66.0, 28 Nov 2026: 2/2 Apex tests passed, 100% coverage of AccountLookup"
+tested_on: "SFX test org (Salesforce Developer Edition), API 66.0, 28 Nov 2026: 2/2 Apex tests passed, 100% coverage of AccountLookup"
 permalink: /blog/list-index-out-of-bounds-salesforce/
 primary_category: "Salesforce Troubleshooting"
 series: "Apex runtime errors"
@@ -67,7 +67,7 @@ toc:
 System.ListException: List index out of bounds: 0
 ```
 
-Your Agentforce action passed its tests. Then a user asks about an account the action's running user cannot see, the query comes back empty, and the code still reads `accounts[0]`. The action fails with the error above. The stack trace tells you which line; the fix is deciding what the action should return when nothing is found.
+Your Agentforce action passed its tests. Then a user asks about an account that the action's running user cannot see, and instead of saying "no account found", the action fails with the error above.
 
 ## What does List index out of bounds: 0 mean?
 {: #meaning}

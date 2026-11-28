@@ -1,0 +1,31 @@
+{
+  "post": "_posts/2026-11-28-list-index-out-of-bounds-salesforce.md",
+  "org": "khemjiorgs (Salesforce Developer Edition test org, rule 2.2)",
+  "testRunId": "707ak00002F1BRR",
+  "run_at": "2026-11-28T13:05:25.000Z",
+  "outcome": "Passed",
+  "testsRan": 2,
+  "passing": 2,
+  "failing": 0,
+  "tests": [
+    {
+      "method": "returnsAnOutcomeForEachRequest",
+      "outcome": "Pass"
+    },
+    {
+      "method": "returnsNoResultsForNoRequests",
+      "outcome": "Pass"
+    }
+  ],
+  "coverage": [
+    {
+      "class": "AccountLookup",
+      "percent": 100
+    }
+  ],
+  "sha256_of_deployed_source": {
+    "AccountLookup.cls": "696c36752cff592e33c344b8b1fab2e8db592e37033d8ca44c95bf5753fa9ab2",
+    "AccountLookupTest.cls": "78921f06bc8e4924844027aadd66c936e54da10a94446f63a7eec1c1754b1705"
+  },
+  "note": "First run on 28 Nov 2026 failed 1 of 2: the org's AccountTrigger changes Account names on insert. The test now compares with the stored name."
+}
