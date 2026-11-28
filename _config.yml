@@ -56,8 +56,9 @@ exclude:
 # Google tag from Google Ads (container that loads the Ads tag AW-18591190181).
 # Installed on the campaign layout (/salesforce-training/).
 google_tag_id: "GTM-NSWHW4DV"
-google_ads_id: ""
-google_ads_lead_label: ""
+google_ads_id: "AW-18591190181"
+google_ads_lead_label: "15AaCMaY470dEKWZ_KBF"   # "Submit lead form" in Ads account 179-693-1578 (founders@), read 29 Nov 2026
+travel_ads_lead_label: ""   # Travel Manager has no Ads conversion action yet; keep separate so travel demos never count as training leads
 
 sass:
   style: compressed
