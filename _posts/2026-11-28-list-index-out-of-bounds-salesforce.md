@@ -7,7 +7,7 @@ seo_title: "Fix List Index Out of Bounds: 0 in Salesforce Apex"
 description: "Fix List index out of bounds: 0 in an Agentforce Apex action by checking query results and returning a useful outcome for each request."
 date: 2026-11-28 16:40:00 +0530
 last_modified_at: 2026-11-28 16:40:00 +0530
-tested_on: "SFX test org (Salesforce Developer Edition), API 66.0, 28 Nov 2026: 2/2 Apex tests passed, 100% coverage of AccountLookup"
+tested_on: "khemjiorgs (SFX test org, Salesforce Developer Edition), API 66.0, 28 Nov 2026: 2/2 Apex tests passed, 100% coverage of AccountLookup"
 permalink: /blog/list-index-out-of-bounds-salesforce/
 primary_category: "Salesforce Troubleshooting"
 series: "Apex runtime errors"
