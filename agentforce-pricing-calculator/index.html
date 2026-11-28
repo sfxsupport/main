@@ -5,7 +5,7 @@ extra_css:
   - /assets/css/clean.css
 title: "Agentforce & Salesforce AI Pricing Calculator (Flex Credits)"
 og_title: "Agentforce & Salesforce AI Pricing Calculator: actions, prompts, Flex Credits rate card in dollars"
-description: "Estimate Agentforce and Salesforce AI cost from list prices: $0.10 per action, $0.01 to $0.08 per 2,000-token prompt, $2 per conversation, $150 per user. Full Flex Credits rate card in dollars."
+description: "Agentforce and Salesforce AI cost at list price: $0.10 per action, $0.01-$0.08 per prompt unit, $2 per conversation, plus the Flex Credits rate card in dollars."
 permalink: /agentforce-pricing-calculator/
 ---
 <script type="application/ld+json">
@@ -99,9 +99,9 @@ permalink: /agentforce-pricing-calculator/
         <small>Prompt Builder templates run from Flows, Apex or buttons. Prompts an agent runs as an action are already counted as actions.</small>
       </div>
       <div class="c-f">
-        <label for="ptok">Tokens per run <span>input + output, average</span></label>
-        <input id="ptok" type="number" min="1" step="500" value="2000" inputmode="numeric">
-        <small>Salesforce bills prompts in 2,000-token units, rounded up: a 6,500-token run counts as 4 prompts.</small>
+        <label for="punit">Billable units per run <span>average</span></label>
+        <input id="punit" type="number" min="1" step="0.5" value="1" inputmode="decimal">
+        <small>Salesforce rounds each run up to 2,000-token units (input + output): up to 2,000 tokens is 1, 2,001 to 4,000 is 2, a 6,500-token run is 4. Round each run first, then average.</small>
       </div>
       <div class="c-f">
         <label for="ptier">Model tier <span>set by the model you use</span></label>
@@ -257,7 +257,7 @@ permalink: /agentforce-pricing-calculator/
 <script>
 (function(){
   var PACK=500, PER=100000, ACT=20, VOICE=30, CONV=2, ADDON=150;
-  var ids=['conv','apc','voice','users','upm','incl','data','prompts','ptok','ptier'], chk=['addonOnly'];
+  var ids=['conv','apc','voice','users','upm','incl','data','prompts','punit','ptier'], chk=['addonOnly'];
   var el=function(i){return document.getElementById(i)};
   var usd=function(n){var c=Math.round(n*100)/100;return '$'+(c%1?c.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):c.toLocaleString('en-US'))};
   var num=function(n){return (Math.round(n*100)/100).toLocaleString('en-US',{maximumFractionDigits:2})};
@@ -269,7 +269,7 @@ permalink: /agentforce-pricing-calculator/
     chk.forEach(function(i){if(h.has(i))el(i).checked=h.get(i)==='1'});
   }catch(e){}
   function calc(){
-    var prompts=v('prompts'), ptier=v('ptier')||4, punits=Math.max(1,Math.ceil((v('ptok')||2000)/2000)), promptCredits=prompts*punits*ptier;
+    var prompts=v('prompts'), ptier=v('ptier')||4, punits=Math.max(1,v('punit')||1), promptCredits=prompts*punits*ptier;
     var conv=v('conv'), apc=v('apc'), vp=Math.min(v('voice'),100)/100, users=v('users'), upm=v('upm'), incl=v('incl'), data=v('data');
     var actions=conv*apc, vActs=actions*vp, tActs=actions-vActs;
     var custCredits=tActs*ACT+vActs*VOICE+promptCredits;
@@ -283,14 +283,14 @@ permalink: /agentforce-pricing-calculator/
     var flex=custBill/PER*PACK+data, convCost=conv*CONV+data;
     var totA=flex+empA, totB=convCost+empB, voiceOn=vp>0;
     el('flexOut').innerHTML=usd(totA)+' <small>/mo</small>';
-    el('flexMath').innerHTML=(prompts?'Agents and prompts: ':'Customers: ')+'<code>'+num(tActs)+'</code> text actions × 20 + <code>'+num(vActs)+'</code> voice × 30'+(prompts?' + <code>'+num(prompts)+'</code> prompt runs × '+punits+' unit'+(punits>1?'s':'')+' × '+ptier:'')+' = <code>'+num(custCredits)+'</code> credits'+(incl?' − '+num(Math.min(incl,custCredits))+' included':'')+' → '+usd(custBill/PER*PACK)+(data?' + '+usd(data)+' Data 360':'')+(users?'. Employees: '+usd(empA):'')+'. Yearly about '+usd(totA*12)+'.';
+    el('flexMath').innerHTML=(prompts?'Agents and prompts: ':'Customers: ')+'<code>'+num(tActs)+'</code> text actions × 20 + <code>'+num(vActs)+'</code> voice × 30'+(prompts?' + <code>'+num(prompts)+'</code> prompt runs × '+num(punits)+' unit'+(punits!==1?'s':'')+' × '+ptier:'')+' = <code>'+num(custCredits)+'</code> credits'+(incl?' − '+num(Math.min(incl,custCredits))+' included':'')+' → '+usd(custBill/PER*PACK)+(data?' + '+usd(data)+' Data 360':'')+(users?'. Employees: '+usd(empA):'')+'. Yearly about '+usd(totA*12)+'.';
     el('convOut').innerHTML=voiceOn?'<small>not listed for voice</small>':usd(totB)+(prompts?' <small>+ prompts</small>':' <small>/mo</small>');
     el('convMath').innerHTML=voiceOn?'Salesforce lists per-conversation pricing for customer-facing agents but does not list Agentforce Voice under it. Set voice to 0% to compare text agents.':('Customers: <code>'+num(conv)+'</code> conversations × $2 = '+usd(conv*CONV)+(data?' + '+usd(data)+' Data 360':'')+(users?'. Employees on the add-on: '+usd(empB):'')+(prompts?'. Prompt runs are not priced here: Flex Credits are not used in a Conversations org, so check how your contract bills prompts':'')+'. Yearly about '+usd(totB*12)+'.');
     el('empOut').innerHTML=users?usd(empA)+' / '+usd(empB)+' <small>A / B</small>':'<small>no employees entered</small>';
     var empNote=addonOnly?'Priced on the add-on only, as ticked.':('In a Flex Credits org employees can instead use credits: '+num(users*upm)+' actions × 20 = '+num(empCredits)+' credits → '+usd(empFlexA)+' after included credits; the cheaper option is used.');
     el('empMath').innerHTML=users?('Add-on: <code>'+num(users)+'</code> users × $150 = '+usd(empAddon)+' a month, billed annually (Salesforce lists it as unmetered employee usage for eligible actions). '+empNote+' Per user, the add-on equals Flex Credits at 1,500 text actions a month.'):'Enter employees to compare the $150 per user add-on with Flex Credits.';
     var fb=el('optFlex'), cb=el('optConv');
-    var tie=Math.abs(totA-totB)<0.005, unk=prompts>0&&!voiceOn;fb.classList.toggle('best',conv>0&&!tie&&!unk&&(voiceOn||totA<totB)); cb.classList.toggle('best',conv>0&&!voiceOn&&!tie&&!unk&&totB<totA);
+    var tie=Math.abs(totA-totB)<0.005, unk=prompts>0;fb.classList.toggle('best',conv>0&&!tie&&!unk&&(voiceOn||totA<totB)); cb.classList.toggle('best',conv>0&&!voiceOn&&!tie&&!unk&&totB<totA);
     var ins;
     if(!conv){ins='Enter customer conversations to compare a Flex Credits org with a Conversations org.'}
     else if(voiceOn){
