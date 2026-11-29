@@ -51,12 +51,12 @@ extra_css:
 toc:
   - id: what-happened
     label: "What happened to the Salesforce DX MCP Server?"
-  - id: still-works
-    label: "Does my current MCP setup still work?"
   - id: replacement
     label: "What should I use instead?"
   - id: migrate
     label: "How do I move from the MCP server to the Claude Code plugin?"
+  - id: still-works
+    label: "Does my current MCP setup still work?"
   - id: pin
     label: "How do I keep the old server running safely until I migrate?"
   - id: compare
@@ -70,74 +70,23 @@ toc:
 ---
 
 ```text
-npm warn deprecated @salesforce/mcp@0.30.15: The Salesforce DX MCP Server has been deprecated. https://github.com/forcedotcom/mcp/issues/46
+npm warn deprecated @salesforce/mcp@0.30.15:
+The Salesforce DX MCP Server has been deprecated.
 ```
 
-If you set up `@salesforce/mcp` in Claude Code, Cursor, or VS Code, you now see this notice because the Salesforce DX local MCP server reached end of life on 2 Nov 2026. Existing setups pinned to `0.30.15` still work today, while Salesforce now ships its developer tooling as skills and plugins at `github.com/forcedotcom/sf-skills`.
+That warning is harmless today. What it doesn't tell you is what replaces the server, and how to switch without leaving the old one running in your AI client.
 
 ## What happened to the Salesforce DX MCP Server?
 {: #what-happened}
 
-[GitHub issue `forcedotcom/mcp` #46](https://github.com/forcedotcom/mcp/issues/46), opened on 5 Oct 2026 and titled "End of Life: November 2nd, 2026", says that the Salesforce DX local MCP server (`@salesforce/mcp`) reaches end of life on 2 Nov 2026.
+Salesforce ended support for `@salesforce/mcp` on 2 Nov 2026 ([GitHub issue #46](https://github.com/forcedotcom/mcp/issues/46)). There will be no more releases. Its repos, `forcedotcom/mcp` and `salesforcecli/mcp`, are now archived (checked 29 Nov 2026).
 
-After 2 Nov 2026, `@salesforce/mcp` is no longer maintained or supported. No further releases will ship. Both `forcedotcom/mcp` and `salesforcecli/mcp` are now archived on GitHub (read-only; checked 29 Nov 2026).
-
-If you run `npm install` or `npx @salesforce/mcp`, npm now prints the deprecation warning pointing directly to issue #46. That warning does not delete the package or block execution. The npm package stays installable so existing setups do not break immediately.
-
-In the same issue, Salesforce summarized the shift in one line: `"Salesforce tooling is now delivered as skills"`. The public home for that tooling is [github.com/forcedotcom/sf-skills](https://github.com/forcedotcom/sf-skills).
-
-## Does my current MCP setup still work?
-{: #still-works}
-
-Yes. Existing configurations and setups pinned to `@salesforce/mcp@0.30.15` keep working because the deprecated package remains on npm.
-
-To confirm how `0.30.15` behaves after the 2 Nov 2026 end-of-life date, we tested it on 29 Nov 2026 against `khemjiorgs`, our SFX test org on Salesforce Developer Edition, using Node and Salesforce CLI on macOS.
-
-We launched the server over stdio from a minimal MCP client with this command:
-
-```bash
-npx -y @salesforce/mcp@0.30.15 --orgs khemjiorgs --toolsets data,orgs --no-telemetry
-```
-
-Two details stand out from that run. First, the server started and answered requests from a folder that did not contain an `sfdx-project.json` file. Second, all three standard MCP lifecycle steps completed without errors:
-
-1. **`initialize`**: The server returned `serverInfo` as `{"name":"sf-mcp-server","version":"0.30.15"}`.
-2. **`tools/list`**: Scoping `--toolsets` to `data,orgs` exposed 4 tools: `get_username`, `resume_tool_operation`, `run_soql_query`, and `list_all_orgs`.
-3. **`tools/call`**: We called `run_soql_query` with arguments `{query, usernameOrAlias, directory}` and the SOQL string `SELECT Id, Name FROM Account ORDER BY CreatedDate DESC LIMIT 3`.
-
-The call returned `isError` as `false` and text beginning with `"SOQL query results:"` followed by JSON. The record URLs pointed at `/services/data/v68.0/`. Here is the shape, with placeholder names and IDs and the `attributes` blocks left out:
-
-```json
-{
-  "records": [
-    { "Id": "001000000000001AAA", "Name": "Placeholder Account One" },
-    { "Id": "001000000000002AAA", "Name": "Placeholder Account Two" },
-    { "Id": "001000000000003AAA", "Name": "Placeholder Account Three" }
-  ],
-  "totalSize": 3,
-  "done": true
-}
-```
-
-The CLI help output for `0.30.15` shows the supported startup flags for `sf-mcp-server`:
-
-```text
-sf-mcp-server -o <value>... [--toolsets all|core|data|orgs|metadata|testing|users|mobile|mobile-core|aura-experts|lwc-experts|devops|code-analysis|scale-products|enrichment|experts-validation|other... | -d] [--tools <value>...] [--version] [--no-telemetry] [--debug] [--allow-non-ga-tools]
-```
-
-In that interface, `-o` (`--orgs`) is required and defines `"Org usernames to allow access to"`. You can load specific toolsets, pass `-d` (`--dynamic-tools`), filter with `--tools`, disable telemetry with `--no-telemetry`, enable `--debug`, or opt into `--allow-non-ga-tools` for tools not yet GA.
-
-Even though `0.30.15` still executes queries cleanly today, leaving it unpinned or relying on it long term carries clear risks:
-
-- **No bug fixes or patches**: After 2 Nov 2026, regressions or security issues in `0.30.15` will not be fixed.
-- **CLI drift over time**: Future updates to Salesforce CLI (`sf`) or org API behavior are not tested against an unmaintained MCP server.
-
-If you need more time before migrating, pin `@salesforce/mcp@0.30.15` explicitly in your client config instead of using `@latest`. Pinning ensures your editor launches the exact known build every time.
+The issue puts the change in one line: "Salesforce tooling is now delivered as skills". They live in [forcedotcom/sf-skills](https://github.com/forcedotcom/sf-skills).
 
 ## What should I use instead?
 {: #replacement}
 
-Your replacement depends on the AI coding client you use. According to the [Salesforce Development plugin README](https://github.com/forcedotcom/sf-skills/blob/main/plugins/builder/salesforce-development/README.md) in `forcedotcom/sf-skills`, here is the path for each tool:
+It depends on your AI client. From the [Salesforce Development plugin README](https://github.com/forcedotcom/sf-skills/blob/main/plugins/builder/salesforce-development/README.md):
 
 | Your tool | What to use | Support notes |
 | :--- | :--- | :--- |
@@ -153,7 +102,7 @@ The plugin does not drop MCP. It packages several pieces together:
 - **Agents and hooks**: It ships task agents plus hooks for a production deploy-safety gate and Apex pre-deploy diagnostics.
 - **Hosted MCP skill**: It includes a skill for the Salesforce-hosted `"Headless 360 MCP server"` (discover, describe, dispatch), which stays off by default.
 
-Keep one important stability detail in mind. The `forcedotcom/sf-skills` README warns that skills and plugins may be renamed or removed between releases. Treat the repo as active developer tooling rather than a frozen GA API.
+One caution from the same README: skills and plugins may be renamed or removed between releases. Treat them as fast-moving tooling, not a stable API.
 
 ## How do I move from the MCP server to the Claude Code plugin?
 {: #migrate}
@@ -175,7 +124,7 @@ Follow these steps to retire your old `salesforce-dx` MCP entry and install the 
    ```
 
 3. **Remove the old `salesforce-dx` MCP server.**
-   In Claude Code, servers can sit in the project `.mcp.json` or in your local or user settings. List them, then remove the old one by its name:
+   In Claude Code, servers can sit in the project `.mcp.json` or in your local or user settings. List them, then remove the old one. Use the name `claude mcp list` shows; `salesforce-dx` below is only an example:
 
    ```bash
    claude mcp list
@@ -209,6 +158,23 @@ Follow these steps to retire your old `salesforce-dx` MCP entry and install the 
    ```
 
 If you use Cursor, OpenCode, or another client outside Claude Code and Codex beta, skip step 4 and run `npx skills add forcedotcom/sf-skills` instead.
+
+## Does my current MCP setup still work?
+{: #still-works}
+
+Yes. Version `0.30.15` still runs. It just gets no fixes.
+
+We checked on 29 Nov 2026 in our Developer Edition test org, with Node and Salesforce CLI on macOS:
+
+```bash
+npx -y @salesforce/mcp@0.30.15 --orgs khemjiorgs --toolsets data,orgs --no-telemetry
+```
+
+- The server started over stdio and reported version `0.30.15`.
+- With `data,orgs` it listed four tools: `get_username`, `resume_tool_operation`, `run_soql_query` and `list_all_orgs`.
+- `run_soql_query` returned three Account records with no error. It worked from a folder without `sfdx-project.json`.
+
+Two risks grow over time. Bugs and security issues won't be fixed. And new Salesforce CLI or API changes are no longer tested against it. So treat it as a bridge while you move.
 
 ## How do I keep the old server running safely until I migrate?
 {: #pin}
@@ -276,15 +242,11 @@ Sources checked 29 Nov 2026.
 ## Solution kit
 {: #solution-kit}
 
-Two items for the move off `@salesforce/mcp`: the pinned config and a short Python test script. For the move itself, follow the [five migration steps](#migrate).
+This script checks that a pinned `0.30.15` setup still answers. For the move itself, follow the [five migration steps](#migrate).
 
-### 1. Pinned config
+### Minimal Python test script
 
-Use the pinned `.mcp.json` entry from [keep the old server running](#pin), with your own org alias in place of `my-org`.
-
-### 2. Minimal Python stdio test script
-
-On macOS or Linux, run `python3 test_sf_mcp.py my-org` to verify a pinned `0.30.15` setup over stdio with `initialize`, `tools/list`, and one `tools/call`:
+Save it as `test_sf_mcp.py`. On macOS or Linux, run `python3 test_sf_mcp.py my-org` to verify a pinned `0.30.15` setup over stdio with `initialize`, `tools/list`, and one `tools/call`:
 
 ```python
 import json
@@ -373,7 +335,10 @@ try:
     print("isError:", call_res["result"].get("isError"))
     print(call_res["result"]["content"][0]["text"])
 finally:
-    proc.stdin.close()
+    try:
+        proc.stdin.close()
+    except BrokenPipeError:
+        pass
     proc.terminate()
     try:
         proc.wait(timeout=5)
