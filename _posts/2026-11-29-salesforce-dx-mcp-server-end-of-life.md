@@ -45,7 +45,7 @@ faq:
   - q: "Does the Salesforce Development Claude Code plugin still include MCP servers?"
     a: "Yes, the plugin still includes MCP servers such as salesforce-metadata-experts and salesforce-metadata-grounding alongside skills, agents, and deploy hooks. It also includes an off-by-default skill for the Salesforce-hosted Headless 360 MCP server."
   - q: "Do query results from the MCP server go to the AI model?"
-    a: "Yes. Whatever a tool returns, such as SOQL records, becomes part of the AI client's conversation and is sent to that client's model provider. Use a test org or non-sensitive fields."
+    a: "Usually. Tool results such as SOQL records enter the model's context. With a cloud model they are sent to that provider; with a locally hosted model they may stay on your machine. Use a test org or non-sensitive fields."
 extra_css:
   - /assets/css/blog.css
 toc:
@@ -70,6 +70,7 @@ toc:
 ---
 
 ```text
+# npm output (excerpt)
 npm warn deprecated @salesforce/mcp@0.30.15:
 The Salesforce DX MCP Server has been deprecated.
 ```
@@ -210,7 +211,7 @@ Follow four guardrails when keeping `0.30.15` active:
 
 - **Pin `@0.30.15`**: Never leave `@latest` in a shared project `.mcp.json`.
 - **Pass your authorized org alias to `--orgs`**: The `--orgs` (`-o`) flag is required and accepts the alias or username you authorized with `sf org login web`. Scoping to a non-production alias such as `my-org` limits where queries can run.
-- **Keep customer data out of the model**: Every record a tool returns goes to your AI client's model provider. Use a sandbox or Developer Edition org and skip personal fields.
+- **Keep customer data out of the model**: Tool results enter the model's context and may be sent to an external provider, depending on your client and model. Use a sandbox or Developer Edition org and skip personal fields.
 - **Request the least toolsets needed**: Use `--toolsets data,orgs` (or only the specific toolset your task requires) rather than `--toolsets all`. Keep `--allow-non-ga-tools` off unless you explicitly need non-GA tools. `--no-telemetry` only turns off the MCP server's own telemetry.
 
 ## MCP server vs skills vs REST API: which one when?
