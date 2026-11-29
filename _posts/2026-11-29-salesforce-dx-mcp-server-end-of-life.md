@@ -174,8 +174,15 @@ Follow these steps to retire your old `salesforce-dx` MCP entry and install the 
    sf org login web --alias my-org --set-default
    ```
 
-3. **Remove the old `salesforce-dx` MCP entry from your client config.**
-   Open `.mcp.json`, your project MCP settings, or `claude_desktop_config.json`, and remove the legacy `salesforce-dx` (or `@salesforce/mcp`) entry. Clearing the old server prevents duplicate tools and stops the npm deprecation noise.
+3. **Remove the old `salesforce-dx` MCP server.**
+   In Claude Code, servers can sit in the project `.mcp.json` or in your local or user settings. List them, then remove the old one by its name:
+
+   ```bash
+   claude mcp list
+   claude mcp remove salesforce-dx
+   ```
+
+   Without `--scope`, Claude Code removes it from whichever scope has it. Use `--scope local`, `user` or `project` if the same name is in more than one. For Claude Desktop, delete the entry from `claude_desktop_config.json` and restart the app. In VS Code or Cursor, delete it from that editor's MCP config file.
 
 4. **Install the `salesforce-development` plugin in Claude Code.**
    To install from the pre-registered official marketplace, run:
@@ -231,10 +238,10 @@ Use a configuration block like this in `.mcp.json` or `claude_desktop_config.jso
 
 Follow four guardrails when keeping `0.30.15` active:
 
-- **Pin `@0.30.15` instead of `@latest`**: Never leave an unpinned tag in a shared project `.mcp.json`.
+- **Pin `@0.30.15`**: Never leave `@latest` in a shared project `.mcp.json`.
 - **Pass your authorized org alias to `--orgs`**: The `--orgs` (`-o`) flag is required and accepts the alias or username you authorized with `sf org login web`. Scoping to a non-production alias such as `my-org` limits where queries can run.
-- **Keep customer data out of the model**: Every record a tool returns goes into the AI client's conversation and to that client's model provider. Point `--orgs` at a sandbox or Developer Edition org, and avoid querying personal or customer fields.
-- **Request the least toolsets needed**: Use `--toolsets data,orgs` (or only the specific toolset your task requires) rather than `--toolsets all`. Keep `--allow-non-ga-tools` off unless you explicitly need non-GA tools. `--no-telemetry` only turns off the MCP server's own telemetry. The server still calls your org, and your AI client still sends tool results to its model provider.
+- **Keep customer data out of the model**: Every record a tool returns goes to your AI client's model provider. Use a sandbox or Developer Edition org and skip personal fields.
+- **Request the least toolsets needed**: Use `--toolsets data,orgs` (or only the specific toolset your task requires) rather than `--toolsets all`. Keep `--allow-non-ga-tools` off unless you explicitly need non-GA tools. `--no-telemetry` only turns off the MCP server's own telemetry.
 
 ## MCP server vs skills vs REST API: which one when?
 {: #compare}
@@ -277,18 +284,21 @@ Use the pinned `.mcp.json` entry from [keep the old server running](#pin), with 
 
 ### 2. Minimal Python stdio test script
 
-Run `python3 test_sf_mcp.py my-org` to verify a pinned `0.30.15` setup over stdio with `initialize`, `tools/list`, and one `tools/call`:
+On macOS or Linux, run `python3 test_sf_mcp.py my-org` to verify a pinned `0.30.15` setup over stdio with `initialize`, `tools/list`, and one `tools/call`:
 
 ```python
 import json
 import os
+import shutil
 import subprocess
 import sys
 
 ORG_ALIAS = sys.argv[1] if len(sys.argv) > 1 else "my-org"
 
+NPX = shutil.which("npx") or shutil.which("npx.cmd") or "npx"  # npx.cmd on Windows
+
 cmd = [
-    "npx", "-y", "@salesforce/mcp@0.30.15",
+    NPX, "-y", "@salesforce/mcp@0.30.15",
     "--orgs", ORG_ALIAS,
     "--toolsets", "data,orgs",
     "--no-telemetry",
