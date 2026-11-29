@@ -43,8 +43,8 @@ An instruction that lives only in chat or in one agent's memory is not enforced.
 | 2.6 | Titles say the specific thing (the news itself, the error itself, the finding). No generic or keyword-stuffed titles. | reader (title) |
 | 2.7 | Copyright: own words; at most one quote under 15 words per piece, with attribution. | gate |
 | 2.8 | Sources are real pages that were opened, with dates. No `vertexaisearch` redirect links. | check-rules R6, gate |
-| 2.10 | A reviewer's blocking finding needs proof (official URL + quote, or file:line + quoted text + rule), and reviewers list every issue in one pass. Unproven findings are warnings (B-13). | gate (proof check) |
 | 2.9 | Topics come from research, not a fixed list: every daily topic carries evidence of real demand (StackExchange views or unanswered questions, Google autocomplete, an official release or change) and a score for demand, AI fit, gap and timing. At least a third must come from what is new in the market. From 29 Nov 2026 every non-news post carries this in front matter as `topic_research` (source, new_market, the four scores, evidence); `run-fix.sh` stamps it and picks only qualifying topics, and stops rather than fall back to an unresearched one. | check-rules R13; pipeline (`topic-research.py` weekly, `growth.py` weekly, `run-fix.sh` picker) |
+| 2.10 | A reviewer's blocking finding needs proof (official URL + quote, or file:line + quoted text + rule), and reviewers list every issue in one pass. Unproven findings are warnings (B-13). | gate (proof check) |
 
 ## 3. News (`/news/`)
 
