@@ -88,6 +88,9 @@ Review lead count on 6 Dec, when the campaign ends.
 **B-12 · 29 Nov 2026 · Jobs run when the Mac is on, not at fixed clock times.**
 "Jab bhi on ho tab post kar do, tab chalao, jab Mac chal raha ho... 6:30 ka timing zaroori thodi hai." The Mac is shut down or asleep at night. The daily post, both weekly news issues, growth, topic research and the visibility check now run once per day or week, whenever the Mac is on (`~/sfx-daily/catchup.py`, checked every 30 minutes and at login). A run blocked by an AI usage limit is retried up to 3 times, 90 minutes apart. Any other failure waits for the next day or week, so a blocked review never produces a second post the same day.
 
+**B-13 · 29 Nov 2026 · A reviewer must give proof, and all findings at once.**
+"Jo review kar raha ho wo proof bhi de... ChatGPT could ask Antigravity to get the proof... baar baar check karne ki zarurat hi na pade." Both reviewers list every issue in one pass. Each blocking finding carries proof: an official URL with a short quote, or the exact file:line with quoted text and the rule it breaks. When ChatGPT blocks, Gemini (Antigravity) checks each blocking finding and searches for proof itself. ChatGPT's FAIL stands only if at least one finding is proven. Unproven findings stay as warnings in `proof.md` in the gate report.
+
 **R-01 · 27 Nov 2026 · Review like a real reader, again and again.**
 "Review pe zyada dhyan do, chhoti chhoti cheezon pe... koi insaan kidhar rukta hai... koi book hai to usey refer karlo... fake na lage koi bhi review... har cheez review ho, baar baar."
 Built `reader-review.py` and `REVIEW-reader.md`, based on Krug, Heath, Zinsser, Ogilvy, Butterick, *Refactoring UI* and NN/g. It scores 10 things including the exact point where readers stop. Any score under 7 blocks the push. Any fake-looking review or rating is a FAIL.
