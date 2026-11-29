@@ -159,10 +159,10 @@ def style_warns(path, lines, issues):
         issues.append(("WARN", path, 0, "D4-hero", "hero banner on: the gate never sees images, so a human must look at it"))
 
 # R14 (B-14, RULES 2.1): service and landing pages keep real contact buttons, never plain-text-only contacts.
-CONTACT_PAGES = ["salesforce-ai-company-jaipur/index.html"]
+CONTACT_PAGES = ["salesforce-ai-company-jaipur/index.html", "_includes/services-enquire.html"]  # the include is on /services/ and every service page
 CONTACT_NEEDS = [(r'href="https://wa\.me/919414849173', "a WhatsApp button (wa.me/919414849173)"),
                  (r'href="tel:\+917611896026"', "a Call button (tel:+917611896026)"),
-                 (r'(href="[^"]*#enquire"|services-enquire\.html)', "an enquiry-form button or the form")]
+                 (r'(href="[^"]*#enquire"|services-enquire\.html|<form)', "an enquiry-form link or the form")]
 
 def check_contact(issues):
     for path in CONTACT_PAGES:

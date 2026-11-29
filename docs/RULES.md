@@ -35,7 +35,7 @@ An instruction that lives only in chat or in one agent's memory is not enforced.
 
 | # | Rule | Checked by |
 |---|------|------------|
-| 2.1 | Solve the reader's problem on the page: full code, metadata, steps and test commands ("Solution kit"). Never answer with "use SFX Debug Log Analyzer" or "ask Ask Krrish". In posts, CTAs go to `/services/`. Service and landing pages (for example `/services/`, `/salesforce-ai-company-jaipur/`) keep direct contact buttons: WhatsApp 9414849173, Call `tel:` 7611896026, the enquiry form (B-14). | check-rules R4 (posts), R14 (contact buttons on service pages), gate |
+| 2.1 | Solve the reader's problem on the page: full code, metadata, steps and test commands ("Solution kit"). Never answer with "use SFX Debug Log Analyzer" or "ask Ask Krrish". In posts, CTAs go to `/services/`. Service and landing pages (`/services/` and the pages that include `services-enquire.html`, and `/salesforce-ai-company-jaipur/`) keep clickable contact links: WhatsApp 9414849173, Call `tel:` 7611896026, and the enquiry form. Contact details are never plain text only (B-14). | check-rules R4 (posts), R14 (contact buttons on service pages), gate |
 | 2.2 | Code claimed as tested must be tested in the dummy org `khemjiorgs`, recorded in `tested_on`. | human |
 | 2.3 | Technical facts are checked against official Salesforce docs. One LLM's word is not enough, especially for prices. | gate |
 | 2.4 | Write short. "Chhota likho, kam likho, par achchha likho." Cut repeated caveats; one honest note beats three. | reader (read), gate |

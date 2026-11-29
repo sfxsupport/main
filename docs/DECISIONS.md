@@ -120,7 +120,7 @@ Now:
 - noindex `/login/`;
 - decide on `/contributors/`.
 
-**B-14 · 30 Nov 2026 · Service pages keep real contact buttons.** The founder, on the Jaipur page with plain-text numbers: "ye call to actions are not good". The "CTAs go to `/services/`" rule (2.1) is for posts. Service and landing pages show WhatsApp, Call and enquiry-form buttons, never contact details as plain text only.
+**B-14 · 30 Nov 2026 · Service pages keep real contact buttons.** The founder, on the Jaipur page with plain-text numbers: "ye call to actions are not good". The "CTAs go to `/services/`" rule (2.1) is for posts. Service and landing pages keep clickable WhatsApp, Call and enquiry-form links (the Jaipur page shows them as buttons), never contact details as plain text only.
 
 ## Gate findings (kept here so they are not re-litigated)
 
