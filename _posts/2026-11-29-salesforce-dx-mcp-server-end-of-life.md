@@ -37,7 +37,7 @@ proficiency: "Intermediate"
 answer: "The Salesforce DX MCP server (@salesforce/mcp) reached end of life on 2 Nov 2026: no more fixes or releases. Setups pinned to 0.30.15 still work; we tested it on 29 Nov 2026. Salesforce now ships this tooling as skills in forcedotcom/sf-skills, and Claude Code users install the salesforce-development plugin."
 faq:
   - q: "Why does npm show a deprecation warning for @salesforce/mcp?"
-    a: "GitHub issue forcedotcom/mcp #46 announced that the Salesforce DX local MCP server reached end of life on 2 Nov 2026. No new releases ship after that date, and both forcedotcom/mcp and salesforcecli/mcp will be archived as read-only repositories."
+    a: "GitHub issue forcedotcom/mcp #46 announced that the Salesforce DX local MCP server reached end of life on 2 Nov 2026. No new releases ship after that date, and both forcedotcom/mcp and salesforcecli/mcp are now archived (read-only) on GitHub."
   - q: "Which tools does @salesforce/mcp expose with --toolsets data,orgs?"
     a: "In our 29 Nov 2026 test of version 0.30.15, tools/list returned four tools: get_username, resume_tool_operation, run_soql_query and list_all_orgs."
   - q: "Does @salesforce/mcp need an sfdx-project.json folder?"
@@ -61,6 +61,8 @@ toc:
     label: "How do I keep the old server running safely until I migrate?"
   - id: compare
     label: "MCP server vs skills vs REST API: which one when?"
+  - id: related
+    label: "Related guides"
   - id: official-sources
     label: "Official sources"
   - id: solution-kit
@@ -78,7 +80,7 @@ If you set up `@salesforce/mcp` in Claude Code, Cursor, or VS Code, you now see 
 
 [GitHub issue `forcedotcom/mcp` #46](https://github.com/forcedotcom/mcp/issues/46), opened on 5 Oct 2026 and titled "End of Life: November 2nd, 2026", says that the Salesforce DX local MCP server (`@salesforce/mcp`) reaches end of life on 2 Nov 2026.
 
-After 2 Nov 2026, `@salesforce/mcp` is no longer maintained or supported. No further releases will ship. Both `forcedotcom/mcp` and `salesforcecli/mcp` will be archived as read-only repositories.
+After 2 Nov 2026, `@salesforce/mcp` is no longer maintained or supported. No further releases will ship. Both `forcedotcom/mcp` and `salesforcecli/mcp` are now archived on GitHub (read-only; checked 29 Nov 2026).
 
 If you run `npm install` or `npx @salesforce/mcp`, npm now prints the deprecation warning pointing directly to issue #46. That warning does not delete the package or block execution. The npm package stays installable so existing setups do not break immediately.
 
@@ -227,12 +229,12 @@ Use a configuration block like this in `.mcp.json` or `claude_desktop_config.jso
 }
 ```
 
-Follow three guardrails when keeping `0.30.15` active:
+Follow four guardrails when keeping `0.30.15` active:
 
 - **Pin `@0.30.15` instead of `@latest`**: Never leave an unpinned tag in a shared project `.mcp.json`.
 - **Pass your authorized org alias to `--orgs`**: The `--orgs` (`-o`) flag is required and accepts the alias or username you authorized with `sf org login web`. Scoping to a non-production alias such as `my-org` limits where queries can run.
 - **Keep customer data out of the model**: Every record a tool returns goes into the AI client's conversation and to that client's model provider. Point `--orgs` at a sandbox or Developer Edition org, and avoid querying personal or customer fields.
-- **Request the least toolsets needed**: Use `--toolsets data,orgs` (or only the specific toolset your task requires) rather than `--toolsets all`. Keep `--allow-non-ga-tools` off unless you explicitly need non-GA tools, and keep `--no-telemetry` enabled if you want local-only runs.
+- **Request the least toolsets needed**: Use `--toolsets data,orgs` (or only the specific toolset your task requires) rather than `--toolsets all`. Keep `--allow-non-ga-tools` off unless you explicitly need non-GA tools. `--no-telemetry` only turns off the MCP server's own telemetry. The server still calls your org, and your AI client still sends tool results to its model provider.
 
 ## MCP server vs skills vs REST API: which one when?
 {: #compare}
@@ -246,6 +248,12 @@ MCP does not replace the Salesforce REST API. They sit at different layers. In o
 | Salesforce REST API | Direct HTTP calls to Salesforce org endpoints | Backend apps, CI scripts, and automation without an AI host | Your code handles auth, requests, and errors directly |
 
 Use `sf-skills` or the Claude Code plugin when an AI assistant is helping you write Apex, build Flows, run SOQL, or check pre-deploy diagnostics. Use the Salesforce REST API directly whenever you are building deterministic integrations or scripts outside an AI editor. Keep `@salesforce/mcp@0.30.15` only as a pinned bridge while migrating existing setups.
+
+## Related guides
+{: #related}
+
+- [Call ChatGPT (OpenAI), Claude and Gemini from Salesforce Apex](/blog/call-claude-openai-gemini-from-apex/): when your own code, not an AI client, should call a model.
+- [Call the Claude API from Apex with Named Credentials](/blog/call-claude-api-from-apex/): the auth setup for direct API calls.
 
 ## Official sources
 {: #official-sources}
@@ -261,22 +269,13 @@ Sources checked 29 Nov 2026.
 ## Solution kit
 {: #solution-kit}
 
-Three items for the move off `@salesforce/mcp`: the pinned config, a migration checklist and a short Python test script.
+Two items for the move off `@salesforce/mcp`: the pinned config and a short Python test script. For the move itself, follow the [five migration steps](#migrate).
 
 ### 1. Pinned config
 
 Use the pinned `.mcp.json` entry from [keep the old server running](#pin), with your own org alias in place of `my-org`.
 
-### 2. Migration checklist
-
-- [ ] Verify Claude Code `2.1.222+`, Node.js LTS, Salesforce CLI (`sf`), and Python `3.8+`.
-- [ ] Run `sf org login web --alias my-org --set-default`.
-- [ ] Remove the `salesforce-dx` entry from `.mcp.json` or `claude_desktop_config.json`.
-- [ ] Install one copy of the plugin (`/plugin install salesforce-development@claude-plugins-official` or via `@salesforce`).
-- [ ] Run `/salesforce-development:setup` and `/salesforce-development:status` in Claude Code.
-- [ ] For Cursor or OpenCode, run `npx skills add forcedotcom/sf-skills`.
-
-### 3. Minimal Python stdio test script
+### 2. Minimal Python stdio test script
 
 Run `python3 test_sf_mcp.py my-org` to verify a pinned `0.30.15` setup over stdio with `initialize`, `tools/list`, and one `tools/call`:
 
