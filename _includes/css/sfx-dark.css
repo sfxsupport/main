@@ -21,7 +21,7 @@ html, body { background: #0a0a0b; color: var(--text); color-scheme: dark; }
 main#main-content { padding-top: 76px; }
 ::selection { background: rgba(251,146,60,.3); }
 
-/* hero: dark grid instead of the light paper grid */
+/* hero: flat dark background (no gradients behind text) */
 .hero {
   background: #0a0a0b;
   border-bottom: 1px solid var(--border);

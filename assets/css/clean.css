@@ -43,7 +43,7 @@ body.sfx-clean main { margin-top:64px; }
 .c-grid2 { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:16px; align-items:start; }
 .c-card { border:1px solid var(--line2); background:var(--card); border-radius:16px; padding:24px; }
 .c-card > h2 { font-size:20px; letter-spacing:-.02em; margin:0 0 4px; }
-.c-card > p { color:var(--mute); font-size:15px; margin:0 0 20px; }
+.c-card > p { color:var(--mute); font-size:16px; margin:0 0 20px; }
 .c-f { margin-bottom:18px; }
 .c-f label { display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:15.5px; font-weight:500; color:var(--ink); margin-bottom:6px; }
 .c-f label span { font-weight:400; font-size:14px; color:var(--mute); }
