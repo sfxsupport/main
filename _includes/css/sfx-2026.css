@@ -231,7 +231,7 @@ h1, h2, h3, h4 { font-family: var(--font-sans); color: var(--text); }
 .svc-steps li::before {
   width: auto; height: auto; padding: 0;
   color: var(--muted); background: none;
-  font-family: var(--font-mono); font-size: .78rem; font-weight: 500;
+  font-family: var(--font-mono); font-size: .875rem; font-weight: 500;
   content: "0" counter(step);
 }
 .svc-steps strong { font-weight: 600; }
