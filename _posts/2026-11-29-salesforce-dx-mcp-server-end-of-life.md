@@ -134,7 +134,7 @@ Follow these steps to retire your old `salesforce-dx` MCP entry and install the 
    Without `--scope`, Claude Code removes it from whichever scope has it. Use `--scope local`, `user` or `project` if the same name is in more than one. For Claude Desktop, delete the entry from `claude_desktop_config.json` and restart the app. In VS Code or Cursor, delete it from that editor's MCP config file.
 
 4. **Install the `salesforce-development` plugin in Claude Code.**
-   To install from the pre-registered official marketplace, run:
+   Start an interactive Claude Code session (`claude`) and type these slash commands there. To install from the pre-registered official marketplace, run:
 
    ```text
    /plugin install salesforce-development@claude-plugins-official
@@ -150,14 +150,18 @@ Follow these steps to retire your old `salesforce-dx` MCP entry and install the 
    Keep only one copy enabled. If you switch between `@claude-plugins-official` and `@salesforce`, disable or remove the other copy.
 
 5. **Verify the plugin setup.**
-   Run the optional setup check and confirm plugin health with these commands:
+   In the same Claude Code session, run the optional setup check and the status command:
 
    ```text
    /salesforce-development:setup
    /salesforce-development:status
    ```
 
-If you use Cursor, OpenCode, or another client outside Claude Code and Codex beta, skip step 4 and run `npx skills add forcedotcom/sf-skills` instead.
+**Using Cursor, OpenCode or another client?** Steps 4 and 5 are for Claude Code only. Instead:
+
+1. Remove the old `@salesforce/mcp` entry from that client's MCP config file and restart the client.
+2. From your Salesforce DX project folder, run `npx skills add forcedotcom/sf-skills`.
+3. Check that the new Salesforce skills show in that client's skills or rules list, then ask it to run a small SOQL query against a sandbox org.
 
 ## Does my current MCP setup still work?
 {: #still-works}
@@ -333,7 +337,8 @@ try:
     })
     call_res = read_reply(3)
     print("isError:", call_res["result"].get("isError"))
-    print(call_res["result"]["content"][0]["text"])
+    content = call_res["result"].get("content") or []
+    print(content[0]["text"] if content else "(no content returned)")
 finally:
     try:
         proc.stdin.close()
