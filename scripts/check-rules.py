@@ -173,6 +173,66 @@ def check_contact(issues):
             if not re.search(pat, text):
                 issues.append(("FAIL", path, 0, "R14-contact-buttons", f"service page is missing {what} (RULES 2.1, B-14)"))
 
+AEO_FROM = "2026-11-30"  # RULES section 7: posts dated on/after this carry the AEO structure
+AI_BOTS = ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "PerplexityBot", "Google-Extended"]
+BACK_REF = re.compile(r"(?i)\b(as (mentioned|discussed|described|shown|noted) (above|earlier|before|previously)|see the (previous|above|earlier) section|in the previous section|as we saw (above|earlier))\b")
+
+def check_aeo(issues):
+    """R15 (RULES 7.1): robots.txt must not block AI crawlers (FAIL).
+    R16 (RULES 7.2): new posts need a 40-60 word `answer` (FAIL); sections must not lean on earlier ones (WARN)."""
+    rp = os.path.join(ROOT, "robots.txt")
+    if os.path.exists(rp):
+        groups, agents, rules = [], [], []
+        for raw in open(rp, errors="ignore").read().split("\n"):
+            line = raw.split("#")[0].strip()
+            if not line:
+                continue
+            k, _, v = line.partition(":")
+            k, v = k.strip().lower(), v.strip()
+            if k == "user-agent":
+                if rules:
+                    groups.append((agents, rules)); agents, rules = [], []
+                agents.append(v)
+            elif k in ("allow", "disallow"):
+                rules.append((k, v))
+        groups.append((agents, rules))
+        for bot in AI_BOTS:
+            for agents, rls in groups:
+                if any(a.lower() == bot.lower() or a == "*" for a in agents) and ("disallow", "/") in rls and ("allow", "/") not in rls:
+                    issues.append(("FAIL", "robots.txt", 0, "R15-ai-crawlers", f"{bot} is blocked; AI engines cannot read or cite us (RULES 7.1)"))
+                    break
+    pdir = os.path.join(ROOT, "_posts")
+    if not os.path.isdir(pdir):
+        return
+    try:
+        sys.path.insert(0, os.path.join(ROOT, "scripts"))
+        import aeo_audit
+        known = aeo_audit.site_paths()
+    except Exception:
+        known = None
+    for f in sorted(os.listdir(pdir)):
+        if not f.endswith(".md") or f[:10] < AEO_FROM:
+            continue
+        path = "_posts/" + f
+        fm, body = front_matter(open(os.path.join(pdir, f), errors="ignore").read())
+        if re.search(r"^sfx_news:\s*true", fm, re.M):
+            continue
+        m = re.search(r'^answer:\s*(?:"(.*?)"|(.+))\s*$', fm, re.M)
+        words = len((m.group(1) or m.group(2) or "").split()) if m else 0
+        if not 40 <= words <= 60:
+            issues.append(("FAIL", path, 0, "R16-aeo-answer", f"`answer` front matter must be 40 to 60 words and stand alone (has {words}); RULES 7.2"))
+        if not re.search(r"^last_modified_at:", fm, re.M):
+            issues.append(("FAIL", path, 0, "R16-aeo-answer", "last_modified_at is missing (freshness signal, RULES 7.5)"))
+        # deterministic content audit (scripts/aeo_audit.py): intent structure, answer-first, official sources, working links, claims
+        try:
+            sys.path.insert(0, os.path.join(ROOT, "scripts"))
+            import aeo_audit
+            for fd in aeo_audit.audit(os.path.join(pdir, f), known)["findings"]:
+                issues.append((fd["level"], path, 0, "A-" + fd["rule"], fd["message"]))
+        except Exception as e:  # a broken audit must never hide behind a pass
+            issues.append(("FAIL", path, 0, "A-audit-crashed", f"aeo_audit.py failed: {e}"))
+
+
 def main():
     a = sys.argv[1:]
     issues = []
@@ -195,6 +255,7 @@ def main():
         print(__doc__); return 2
     check_topics(issues)
     check_contact(issues)
+    check_aeo(issues)
     fails = [x for x in issues if x[0] == "FAIL"]
     for lvl, path, line, rid, msg in sorted(issues, key=lambda x: (x[0] != "FAIL", x[1], x[2])):
         print(f"{lvl} {path}:{line} [{rid}] {msg}")

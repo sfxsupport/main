@@ -129,3 +129,21 @@ Now:
 **G-02 · 28 Nov 2026 · The 27 Nov AI Weekly keeps its 7 items.** It went live before the 8 to 12 item rule existed; the rule applies to new issues.
 
 **G-03 · 28 Nov 2026 · Campaign and services pages are always dark.** Both layouts load `sfx-dark.css` last, so their text colours live there; `campaign.css` keeps the light defaults.
+
+## AEO
+
+**A-01 · 30 Nov 2026 · AEO rules (RULES section 7).**
+The founder shared the Ahrefs AEO course ("jo ek ek point bola hai, usse apne model, pipelines aur checks mein update karo"). Done:
+- `docs/RULES.md` section 7 (7.1 to 7.12);
+- `scripts/check-rules.py`: R16 (new posts: `answer` 40 to 60 words, `last_modified_at`), R15 (robots.txt must not block AI crawlers), A-S4 (section leans on an earlier one);
+- `REVIEW.md` AEO block and `prompt-fix.md` writing rules;
+- `visibility/track.py` now also lists the pages AI cites instead of us (mention targets) and share of answers.
+Human-only for now: Cloudflare AI-bot setting, GA4 AI channel group, "How did you hear about us" in forms, hallucinated-URL 404s (need analytics access).
+
+**A-02 · 30 Nov 2026 · Checks are code first, AI second; no fake tools.**
+"Kuch checks to automated hone chahiye... blog ka intent bata paye... apn kabhi koi tool fake nahi batayenge."
+- `scripts/aeo_audit.py` (deterministic, no AI): classifies a post's intent and checks the structure it needs, answer-first openers, official sources, internal links that exist, tested claims, placeholders, staleness. `check-rules.py` runs it on posts dated 30 Nov 2026 or later; FAILs block.
+- RULES 7.13 (no fake tools) and 7.14 (code audits before AI).
+- 7.1 corrected: the site is on GitHub Pages and Cloudflare is DNS only, so Cloudflare's AI-bot robots feature does not apply.
+- `topic-research.py` now asks for business value, difficulty, AI-answerable and format per topic, and sorts down topics an AI already fully answers (RULES 7.8).
+
