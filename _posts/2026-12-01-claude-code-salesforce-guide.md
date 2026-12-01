@@ -10,7 +10,7 @@ layout: blog-post
 sfx_blog: true
 featured: false
 title: "Claude Code for Salesforce Developers: The salesforce-development Plugin"
-seo_title: "Claude Code for Salesforce: Install the salesforce-development Plugin"
+seo_title: "Claude Code for Salesforce: The salesforce-development Plugin"
 description: "Install the official salesforce-development plugin in Claude Code, authorize an org, and learn what its skills, agent and deploy-safety hooks do."
 date: 2026-12-01 09:00:00 +0530
 last_modified_at: 2026-12-01 09:00:00 +0530
@@ -226,6 +226,7 @@ The plugin has its own telemetry. The README says `SF_DISABLE_TELEMETRY=true` tu
 
 - [Salesforce DX MCP Server End of Life: What to Use Instead](/blog/salesforce-dx-mcp-server-end-of-life/): why the old server was retired and how to remove it.
 - [Call the Claude API from Apex with Named Credentials](/blog/call-claude-api-from-apex/): when your own Apex code should call a model.
+- [Connect Salesforce Sales in Claude Beta](/blog/salesforce-claude-beta-connector-setup/): the Claude connector for Salesforce, with OAuth and per-user connection checks.
 
 ## Official sources
 {: #official-sources}

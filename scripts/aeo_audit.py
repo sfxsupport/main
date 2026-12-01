@@ -203,6 +203,22 @@ def audit(path, known=None):
         add("FAIL", "T3-tested-claim", "post says the code was tested but front matter has no tested_on (RULES 2.2)")
     if re.search(r"(?i)\b(coming soon|under construction|launching soon|stay tuned)\b", body):
         add("FAIL", "T4-placeholder", "placeholder wording: no tool, page or feature is announced before it works (RULES 5.3, 7.13)")
+    # on-page basics (RULES 7.15): what a search result and a reader see first
+    new_post = fm_get(fm, "date")[:10] >= "2026-11-30"
+    must = "FAIL" if new_post else "WARN"
+    desc = fm_get(fm, "description")
+    if not desc:
+        add(must, "O1-no-description", "front matter has no `description` (the meta description shown in search results)")
+    elif not 70 <= len(desc) <= 160:
+        add("WARN", "O1-description-length", f"description is {len(desc)} characters; keep it 70 to 160 so it is not cut in results")
+    st = fm_get(fm, "seo_title") or title
+    if len(st) > 65:
+        add("WARN", "O2-title-length", f"search title is {len(st)} characters; keep it near 60 so it is not cut in results")
+    if re.search(r"(?m)^# [^#]", re.sub(r"```.*?```", "", body, flags=re.S)):
+        add(must, "O3-extra-h1", "body has its own H1; the layout already renders the title as the one H1")
+    inner = {u for u in re.findall(r"\]\((/[^)\s#?]*)", nocode) + re.findall(r'href="(/[^"#?\s]*)', nocode) if "{" not in u and "." not in os.path.basename(u.rstrip("/"))}
+    if len(inner) < 3:
+        add("WARN", "O4-few-internal-links", f"{len(inner)} internal link(s); link to 3 or more related pages so readers and crawlers keep going")
     # freshness
     lm = fm_get(fm, "last_modified_at")[:10] or fm_get(fm, "date")[:10]
     if lm:

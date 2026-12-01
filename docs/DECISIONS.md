@@ -147,3 +147,14 @@ Human-only for now: Cloudflare AI-bot setting, GA4 AI channel group, "How did yo
 - 7.1 corrected: the site is on GitHub Pages and Cloudflare is DNS only, so Cloudflare's AI-bot robots feature does not apply.
 - `topic-research.py` now asks for business value, difficulty, AI-answerable and format per topic, and sorts down topics an AI already fully answers (RULES 7.8).
 
+### A-03 (2 Dec 2026): on-page basics and steady pace, from a second SEO video
+- Took from the video only what a check can enforce: meta description, title length, one H1, internal links, and a steady posting pace (RULES 7.15, check-rules R17, aeo_audit O1-O4).
+- Left out: SEMrush-style keyword filters (we have no paid keyword data; topic research keeps its own filter), humour in every post (wrong for technical readers), mass city pages, and the claim that AI SEO is the same as SEO (AI citation data says brand mentions and freshness matter separately, see A-01).
+- Lighthouse is not installed here, so there is no Lighthouse check. The site is static on GitHub Pages; that part of the video is already true for us.
+
+### A-04 (2 Dec 2026): a pasted third-party SEO report, checked against the live site
+- Confirmed and fixed: homepage claimed "80+ curated questions", the interview page has 48 (index.html now says 48, R18 keeps it honest).
+- Confirmed, not changed (they are strategy calls for the founder): the homepage H1 is a slogan; the homepage og:title is 86 characters against a 59-character title; the same FinalLogo OG image is used on most pages; `/services/` sprints are sections with anchors, not their own URLs; homepage meta keywords are ignored by Google.
+- Wrong or already done in the report: robots.txt and sitemap.xml work (71 URLs, AI bots allowed); Organization schema with sameAs exists; the interview, apex-triggers, services and training pages already have FAQPage, TechArticle, BreadcrumbList, ProfessionalService or Course schema.
+- Left alone on purpose: Travel Manager stays on this domain (founder decision, see project notes).
+
