@@ -158,3 +158,10 @@ Human-only for now: Cloudflare AI-bot setting, GA4 AI channel group, "How did yo
 - Wrong or already done in the report: robots.txt and sitemap.xml work (71 URLs, AI bots allowed); Organization schema with sameAs exists; the interview, apex-triggers, services and training pages already have FAQPage, TechArticle, BreadcrumbList, ProfessionalService or Course schema.
 - Left alone on purpose: Travel Manager stays on this domain (founder decision, see project notes).
 
+### A-05 (2 Dec 2026): Google's own guidance on AI features and on city pages, read from the source
+- Sources read: Google Search Central "Optimizing for generative AI features" and "Spam policies" (doorway abuse, scaled content abuse).
+- Google says AEO and GEO are SEO, not a separate trick. Its long-term factor is non-commodity content (first-hand, expert, tested). It says llms.txt, special markup, "chunking" and rewriting for AI do not help Google Search, and that manufactured mentions are not useful.
+- What stays: 7.2 and 7.3 (answer first, sections that stand alone) stay as readability rules and for other AI engines, not as a claimed Google ranking factor. `llms.txt` stays (it neither helps nor hurts Search). 7.9 means real answers where people already ask, never manufactured mentions.
+- City and service pages: Google names region or city pages that funnel to one place and "substantially similar pages" as doorway abuse, and many generated pages as scaled content abuse. So: one page per city or industry only when it has content that is true for that city or industry (real local facts, examples, prices, questions), a browsable hierarchy (services hub linking down), no extra domains or subdomains per city, and no more pages than we can make genuinely different. The Jaipur page is a real local page and stays.
+- Found while checking: the Jaipur page was missing from sitemap.xml and not linked from the homepage. Fixed (RULES 7.17, check-rules R19, footer links).
+

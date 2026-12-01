@@ -197,10 +197,14 @@ def check_aeo(issues):
                 rules.append((k, v))
         groups.append((agents, rules))
         for bot in AI_BOTS:
-            for agents, rls in groups:
-                if any(a.lower() == bot.lower() or a == "*" for a in agents) and ("disallow", "/") in rls and ("allow", "/") not in rls:
-                    issues.append(("FAIL", "robots.txt", 0, "R15-ai-crawlers", f"{bot} is blocked; AI engines cannot read or cite us (RULES 7.1)"))
-                    break
+            # the group that names the bot wins over the `*` group (robots.txt rule)
+            named = [r for a, r in groups if any(x.lower() == bot.lower() for x in a)]
+            star = [r for a, r in groups if "*" in a]
+            rls = (named or star or [[]])[0]
+            allows_all = ("allow", "/") in rls
+            blocked = any(k == "disallow" and v and "/blog/".startswith(v.split("*")[0].rstrip("$")) for k, v in rls)
+            if blocked and not allows_all:
+                issues.append(("FAIL", "robots.txt", 0, "R15-ai-crawlers", f"{bot} is blocked from the site or /blog/; AI engines cannot read or cite us (RULES 7.1)"))
     pdir = os.path.join(ROOT, "_posts")
     if not os.path.isdir(pdir):
         return
@@ -259,6 +263,17 @@ def check_claims(issues):
             issues.append(("FAIL", "index.html", 0, "R18-claim", f"homepage says {m.group(1)}{m.group(2)} curated questions but the interview page has {have} (RULES 7.13, 7.16)"))
 
 
+def check_sitemap(issues):
+    """R19 (RULES 7.17): the pages that bring clients must be in sitemap.xml, or Google is never told about them."""
+    try:
+        sm = open(os.path.join(ROOT, "sitemap.xml"), errors="ignore").read()
+    except OSError:
+        return
+    for path in ("/services/", "/salesforce-ai-company-jaipur/", "/salesforce-interview-questions/", "/agentforce-pricing-calculator/", "/salesforce-training/"):
+        if os.path.isdir(os.path.join(ROOT, path.strip("/"))) and path not in sm and path.strip("/") not in sm:
+            issues.append(("FAIL", "sitemap.xml", 0, "R19-sitemap", f"{path} is not in sitemap.xml; search engines are not told about it (RULES 7.17)"))
+
+
 def main():
     a = sys.argv[1:]
     issues = []
@@ -283,6 +298,7 @@ def main():
     check_contact(issues)
     check_aeo(issues)
     check_claims(issues)
+    check_sitemap(issues)
     fails = [x for x in issues if x[0] == "FAIL"]
     for lvl, path, line, rid, msg in sorted(issues, key=lambda x: (x[0] != "FAIL", x[1], x[2])):
         print(f"{lvl} {path}:{line} [{rid}] {msg}")

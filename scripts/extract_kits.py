@@ -76,8 +76,11 @@ def extract(post):
             info.setdefault("notes", []).append(f"{base}: {len(cands)} code blocks match, took the last (fixed) one")
     if missing:
         return None, info, "kit files not found as code blocks in the post: " + ", ".join(missing)
-    tests = sorted(set(re.findall(r"--tests\s+([A-Za-z0-9_,]+)", kit)) | {os.path.splitext(os.path.basename(p))[0] for p in listed if p.endswith("Test.cls")})
-    info.update({"api": api, "files": list(files), "tests": [t for x in tests for t in x.split(",")]})
+    raw = set(re.findall(r"--tests\s+([A-Za-z0-9_,]+)", kit)) | {os.path.splitext(os.path.basename(p))[0] for p in listed if p.endswith("Test.cls")}
+    tests = sorted({t for x in raw for t in x.split(",") if t})
+    if not tests:
+        return None, info, "kit has no test class, so there is nothing to run (RULES 2.2)"
+    info.update({"api": api, "files": list(files), "tests": tests})
     return files, info, None
 
 

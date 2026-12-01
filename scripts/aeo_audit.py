@@ -143,6 +143,18 @@ def site_paths():
 REFERENCE = re.compile(r"(?i)^(official |further |related |more )?(sources|references|reading|errors|links|resources)\b|^solution kit|^faq|^frequently|^quick (revision|reference)|^final .*checklist")
 
 
+def is_official(url):
+    """True when the URL's host (not just any part of the URL) belongs to an official source."""
+    from urllib.parse import urlparse
+    u = urlparse(url)
+    host, path = (u.netloc or "").lower().split(":")[0], u.path or ""
+    for o in OFFICIAL:
+        dom, _, pre = o.partition("/")
+        if (host == dom or host.endswith("." + dom)) and path.lower().startswith("/" + pre.lower()):
+            return True
+    return False
+
+
 def audit(path, known=None):
     text = open(path, errors="ignore").read()
     fm, body = split_fm(text)
@@ -186,7 +198,7 @@ def audit(path, known=None):
     # official sources
     nocode = re.sub(r"`[^`\n]*`", " ", re.sub(r"```.*?```", " ", body, flags=re.S))
     links = re.findall(r"\]\((https?://[^)\s]+)\)", body) + re.findall(r'href="(https?://[^"]+)"', body)
-    if not any(any(o in u for o in OFFICIAL) for u in links):
+    if not any(is_official(u) for u in links):
         add("FAIL", "T1-official-source", "no link to an official source (Salesforce, vendor or standards docs); RULES 2.3, 2.8")
     if any("vertexaisearch" in u for u in links):
         add("FAIL", "T2-redirect-source", "grounding redirect link used as a source (RULES 2.8)")

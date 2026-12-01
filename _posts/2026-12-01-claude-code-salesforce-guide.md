@@ -76,17 +76,19 @@ This guide shows how to install it, connect an org and use it day to day. We did
 ## What is the salesforce-development plugin?
 {: #what-it-is}
 
-It is a Claude Code plugin from Salesforce, in the [forcedotcom/sf-skills](https://github.com/forcedotcom/sf-skills) repo. The [plugin README](https://github.com/forcedotcom/sf-skills/blob/main/plugins/builder/salesforce-development/README.md) says it bundles four kinds of parts:
+The `salesforce-development` plugin is a Claude Code plugin from Salesforce, in the [forcedotcom/sf-skills](https://github.com/forcedotcom/sf-skills) repo. The [plugin README](https://github.com/forcedotcom/sf-skills/blob/main/plugins/builder/salesforce-development/README.md) says it bundles four kinds of parts:
 
 - **Skills:** named tasks such as `platform-apex-generate` or `platform-soql-query`.
 - **An agent:** `salesforce-dev`, the main one. It switches on when your folder has an `sfdx-project.json`.
 - **Hooks:** scripts that run around your commands, including a production deploy-safety gate.
 - **MCP servers:** metadata helpers such as `salesforce-metadata-experts`.
 
-It exists because the old local MCP server is gone. For the full story, see [Salesforce DX MCP Server End of Life](/blog/salesforce-dx-mcp-server-end-of-life/). This post covers the replacement in daily use.
+The `salesforce-development` plugin exists because the old local MCP server is gone. For the full story, see [Salesforce DX MCP Server End of Life](/blog/salesforce-dx-mcp-server-end-of-life/). This post covers the replacement in daily use.
 
-## How do I install it in Claude Code?
+## How do I install the `salesforce-development` plugin in Claude Code?
 {: #install}
+
+Install the `salesforce-development` plugin from inside Claude Code with the `/plugin` commands, after you check the prerequisites in step 1.
 
 1. **Check the prerequisites.** The README asks for Claude Code `2.1.222` or later, Node.js LTS, the Salesforce CLI (`sf`) and Python `3.8+`. Check them:
 
@@ -123,10 +125,10 @@ It exists because the old local MCP server is gone. For the full story, see [Sal
 
 To update later, run `/plugin update salesforce-development@claude-plugins-official`. To remove it, run `/plugin uninstall salesforce-development@claude-plugins-official`.
 
-## How do I connect it to my Salesforce org?
+## How do I connect the `salesforce-development` plugin to my Salesforce org?
 {: #auth}
 
-The plugin does not store your password. Its hooks and MCP host call the Salesforce CLI, so they use whatever org `sf` is logged in to. Log in once:
+The `salesforce-development` plugin does not store your password. Its hooks and MCP host call the Salesforce CLI, so they use whatever org `sf` is logged in to. Log in once:
 
 ```bash
 sf org login web --alias my-org --set-default
@@ -166,7 +168,7 @@ Code review is not in this plugin. The README says the code analyzer and Well-Ar
 ## How does the production deploy-safety gate work?
 {: #deploy-gate}
 
-This is the part that protects your org. From the README:
+The `salesforce-development` plugin blocks a production deploy until you type a confirmation phrase. From the README:
 
 - A production deploy goes ahead only after you reply `confirm production deploy to <alias>`.
 - The confirmation expires after ten minutes.
@@ -183,7 +185,7 @@ Still, treat the gate as a seatbelt. Read the diff before you type the confirmat
 ## Which prompts work well?
 {: #prompts}
 
-These prompts come from the README. Each one maps to a skill, so be specific about names and the target org.
+Name the component and the target org in each prompt, and the `salesforce-development` plugin maps it to a skill. These prompts come from the README.
 
 ```text
 Create an Apex service class to handle Account territory assignments.
@@ -204,8 +206,10 @@ Here is a short flow that works well for a new feature:
 
 `/salesforce-development:discover` lists what the plugin can do. It helps when you do not know a skill name.
 
-## What can go wrong?
+## What can go wrong with the `salesforce-development` plugin?
 {: #troubleshooting}
+
+Most problems come from a duplicate install, a missing prerequisite or an expired org login.
 
 - **Skills do not show up.** Run `/plugin` and `/salesforce-development:status`. Also check you did not install both `@claude-plugins-official` and `@salesforce`.
 - **A hook fails at once.** Python `3.8+` must be on your path. The org-detection and deploy hooks use it.
@@ -227,6 +231,8 @@ The plugin has its own telemetry. The README says `SF_DISABLE_TELEMETRY=true` tu
 - [Salesforce DX MCP Server End of Life: What to Use Instead](/blog/salesforce-dx-mcp-server-end-of-life/): why the old server was retired and how to remove it.
 - [Call the Claude API from Apex with Named Credentials](/blog/call-claude-api-from-apex/): when your own Apex code should call a model.
 - [Connect Salesforce Sales in Claude Beta](/blog/salesforce-claude-beta-connector-setup/): the Claude connector for Salesforce, with OAuth and per-user connection checks.
+
+Need this set up across your team's Salesforce orgs? See [our Salesforce services](/services/).
 
 ## Official sources
 {: #official-sources}
