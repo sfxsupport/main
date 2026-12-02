@@ -71,7 +71,7 @@ toc:
 
 Claude Code can write Apex, run SOQL and deploy metadata. On its own it does this by guessing at `sf` commands. Salesforce now publishes an official plugin that gives it proper skills and a safety gate instead.
 
-This guide shows how to install it, connect an org and use it day to day. We did not run the plugin install ourselves for this post, so everything below comes from the official README, checked on 1 Dec 2026. We marked the one place where you should check your own setup.
+This guide shows how to install it, connect an org and use it day to day. We did not run the plugin install ourselves for this post, so everything below comes from the official README, checked on 1 Dec 2026. Read the hook output the first time the deploy gate fires, because that is where your own setup matters most.
 
 ## What is the salesforce-development plugin?
 {: #what-it-is}
