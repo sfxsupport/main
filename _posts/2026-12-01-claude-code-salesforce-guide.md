@@ -131,12 +131,16 @@ To update later, run `/plugin update salesforce-development@claude-plugins-offic
 The `salesforce-development` plugin does not store your password. Its hooks and MCP host call the Salesforce CLI, so they use the target org you configured (`SF_TARGET_ORG`, `SFDX_TARGET_ORG` or the project's `target-org`). Log in once:
 
 ```bash
+# Developer Edition or production org
 sf org login web --alias my-org --set-default
+
+# Sandbox
+sf org login web --alias my-sandbox --instance-url https://test.salesforce.com --set-default
 ```
 
 Use a sandbox or Developer Edition org while you learn. The plugin also has slash commands for orgs: `/salesforce-development:org`, `:login`, `:logout` and `:set-default`.
 
-Open Claude Code from a Salesforce DX project folder, the one with `sfdx-project.json`. If you have no project yet, ask for one, or use `/salesforce-development:project`.
+Open Claude Code from a Salesforce DX project folder, the one with `sfdx-project.json`. If you have no project yet, ask Claude Code to create one. The plugin's project-creation skill (`dx-project-create`) handles it. The `/salesforce-development:project` command only shows stats for a project you already have.
 
 ## What do the skills, agent and hooks do?
 {: #what-it-does}
