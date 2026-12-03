@@ -298,6 +298,8 @@ If you want to practise another category, continue with [18 scenario-based Sales
 
 Working through a real integration design or interview scenario? [Ask SFX for a scoped review](/services/).
 
+For the patterns and APIs behind these answers, see [Salesforce Integration Patterns, APIs & Interview Questions](/integration-patterns/).
+
 ## Sources
 
 - [Integration Patterns — Salesforce Architects](https://architect.salesforce.com/docs/architect/fundamentals/guide/integration-patterns)

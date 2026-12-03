@@ -884,6 +884,8 @@ Anthropic lists a 1M-token context window and 128K max output for the current mo
 
 Need this built in your org? [SFX can build it](/services/) with a written scope and fixed quote.
 
+For the other per-transaction Apex limits, see [Salesforce Governor Limits: Full List and How to Avoid Them](/governor-limits/). To choose between REST, SOAP, Bulk and Pub/Sub for other integrations, see [Salesforce Integration Patterns, APIs & Interview Questions](/integration-patterns/).
+
 ## Solution kit: files and deploy commands
 {: #solution-kit}
 

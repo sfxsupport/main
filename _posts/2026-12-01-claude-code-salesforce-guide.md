@@ -233,6 +233,7 @@ The plugin has its own telemetry. The README says `SF_DISABLE_TELEMETRY=true` tu
 - [Connect Salesforce Sales in Claude Beta](/blog/salesforce-claude-beta-connector-setup/): the Claude connector for Salesforce, with OAuth and per-user connection checks.
 
 Need this set up across your team's Salesforce orgs? See [our Salesforce services](/services/).
+- [Salesforce CI/CD & Deployment: Guide and Interview Q&A](/deployment-cicd/): how production deploys work without the plugin: change sets, Salesforce CLI and unlocked packages.
 
 ## Official sources
 {: #official-sources}
