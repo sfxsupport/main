@@ -39,7 +39,7 @@ faq:
   - q: "What do I need before installing the salesforce-development plugin?"
     a: "The plugin README lists Claude Code 2.1.222 or later, Node.js LTS, the Salesforce CLI (sf) and Python 3.8 or later. You also need an authorized org, for example from sf org login web --alias my-org --set-default."
   - q: "Can Claude Code deploy to production by itself with this plugin?"
-    a: "Not without you. A deploy-safety hook on sf project deploy lets a production deploy go ahead only after you reply 'confirm production deploy to <alias>'. The README says the confirmation expires after ten minutes, and a --dry-run to production counts as a production deploy."
+    a: "Not without you. A deploy-safety hook on sf project deploy lets a production deploy go ahead only after you reply 'confirm production deploy to my-org', with your own org alias in place of my-org. The README says the confirmation expires after ten minutes, and a --dry-run to production counts as a production deploy."
   - q: "Does the plugin replace the Salesforce DX MCP server?"
     a: "Yes, for Claude Code. Salesforce ended support for @salesforce/mcp on 2 Nov 2026 and now delivers its tooling as skills in sf-skills. The plugin still bundles some MCP servers, such as salesforce-metadata-experts."
   - q: "Does the plugin work in Cursor or Codex?"
