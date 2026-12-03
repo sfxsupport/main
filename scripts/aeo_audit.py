@@ -22,7 +22,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OFFICIAL = ("developer.salesforce.com", "help.salesforce.com", "architect.salesforce.com", "trailhead.salesforce.com",
             "salesforce.com", "docs.anthropic.com", "platform.claude.com", "platform.openai.com", "developers.openai.com",
             "ai.google.dev", "cloud.google.com", "github.com/forcedotcom", "github.com/salesforce", "modelcontextprotocol.io",
-            "learn.microsoft.com", "docs.github.com", "owasp.org", "rfc-editor.org")
+            "learn.microsoft.com", "code.claude.com", "docs.github.com", "owasp.org", "rfc-editor.org")
 ENTITIES = ["Agentforce", "Prompt Builder", "Models API", "Data Cloud", "Named Credential", "External Credential", "Apex", "SOQL", "SOSL",
             "Flow", "LWC", "Lightning", "Einstein", "Trust Layer", "MCP", "Flex Credits", "Queueable", "Batch Apex", "Platform Event",
             "Permission Set", "Sharing", "Governor", "Salesforce CLI", "sf CLI", "SFDX", "REST", "Bulk API", "Pub/Sub", "OAuth"]
@@ -46,7 +46,14 @@ def fm_get(fm, key):
 
 def sections(body):
     """[(h2 title, text under it)] ; the text before the first H2 is ('', intro)."""
-    parts = re.split(r"(?m)^##\s+(.+?)\s*(?:\{:.*?\})?\s*$", body)
+    # a "## " line inside a fenced code block is a shell comment, not a heading: hide it from the split
+    masked, fence = [], False
+    for line in body.split("\n"):
+        if line.lstrip().startswith("```"):
+            fence = not fence
+        masked.append("\x00" + line if fence and line.startswith("#") else line)
+    parts = re.split(r"(?m)^##\s+(.+?)\s*(?:\{:.*?\})?\s*$", "\n".join(masked))
+    parts = [x.replace("\x00", "") for x in parts]
     out = [("", parts[0])]
     for i in range(1, len(parts), 2):
         out.append((re.sub(r"\s*\{[:#].*?\}\s*$", "", parts[i]).strip(), parts[i + 1] if i + 1 < len(parts) else ""))
@@ -150,7 +157,8 @@ def is_official(url):
     host, path = (u.netloc or "").lower().split(":")[0], u.path or ""
     for o in OFFICIAL:
         dom, _, pre = o.partition("/")
-        if (host == dom or host.endswith("." + dom)) and path.lower().startswith("/" + pre.lower()):
+        pp = "/" + pre.lower()
+        if (host == dom or host.endswith("." + dom)) and (not pre or path.lower() == pp or path.lower().startswith(pp + "/")):
             return True
     return False
 
@@ -205,7 +213,7 @@ def audit(path, known=None):
     # internal links must exist (a dead link is a dead site for the reader)
     known = known if known is not None else site_paths()
     for u in set(re.findall(r"\]\((/[^)\s#?]*)", nocode) + re.findall(r'href="(/[^"#?\s]*)', nocode)):
-        if "{" in u:
+        if "{" in u or u.startswith("//"):
             continue
         n = u if u.endswith("/") or "." in os.path.basename(u) else u + "/"
         if u not in known and n not in known and u.rstrip("/") + "/" not in known:
@@ -228,7 +236,7 @@ def audit(path, known=None):
         add("WARN", "O2-title-length", f"search title is {len(st)} characters; keep it near 60 so it is not cut in results")
     if re.search(r"(?m)^# [^#]", re.sub(r"```.*?```", "", body, flags=re.S)):
         add(must, "O3-extra-h1", "body has its own H1; the layout already renders the title as the one H1")
-    inner = {u for u in re.findall(r"\]\((/[^)\s#?]*)", nocode) + re.findall(r'href="(/[^"#?\s]*)', nocode) if "{" not in u and "." not in os.path.basename(u.rstrip("/"))}
+    inner = {u for u in re.findall(r"\]\((/[^)\s#?]*)", nocode) + re.findall(r'href="(/[^"#?\s]*)', nocode) if "{" not in u and not u.startswith("//") and "." not in os.path.basename(u.rstrip("/"))}
     if len(inner) < 3:
         add("WARN", "O4-few-internal-links", f"{len(inner)} internal link(s); link to 3 or more related pages so readers and crawlers keep going")
     # freshness

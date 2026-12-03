@@ -175,7 +175,6 @@ def check_contact(issues):
 
 AEO_FROM = "2026-11-30"  # RULES section 7: posts dated on/after this carry the AEO structure
 AI_BOTS = ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "PerplexityBot", "Google-Extended"]
-BACK_REF = re.compile(r"(?i)\b(as (mentioned|discussed|described|shown|noted) (above|earlier|before|previously)|see the (previous|above|earlier) section|in the previous section|as we saw (above|earlier))\b")
 
 def check_aeo(issues):
     """R15 (RULES 7.1): robots.txt must not block AI crawlers (FAIL).
@@ -208,6 +207,8 @@ def check_aeo(issues):
     pdir = os.path.join(ROOT, "_posts")
     if not os.path.isdir(pdir):
         return
+    if os.path.join(ROOT, "scripts") not in sys.path:
+        sys.path.insert(0, os.path.join(ROOT, "scripts"))
     # R17 (RULES 7.15): publish at a steady pace; a burst of posts on one day reads as a spike
     per = {}
     for f in os.listdir(pdir):
@@ -239,7 +240,6 @@ def check_aeo(issues):
             issues.append(("FAIL", path, 0, "R16-aeo-answer", "last_modified_at is missing (freshness signal, RULES 7.5)"))
         # deterministic content audit (scripts/aeo_audit.py): intent structure, answer-first, official sources, working links, claims
         try:
-            sys.path.insert(0, os.path.join(ROOT, "scripts"))
             import aeo_audit
             for fd in aeo_audit.audit(os.path.join(pdir, f), known)["findings"]:
                 issues.append((fd["level"], path, 0, "A-" + fd["rule"], fd["message"]))
@@ -270,7 +270,7 @@ def check_sitemap(issues):
     except OSError:
         return
     for path in ("/services/", "/salesforce-ai-company-jaipur/", "/salesforce-interview-questions/", "/agentforce-pricing-calculator/", "/salesforce-training/"):
-        if os.path.isdir(os.path.join(ROOT, path.strip("/"))) and path not in sm and path.strip("/") not in sm:
+        if (os.path.isdir(os.path.join(ROOT, path.strip("/"))) or os.path.exists(os.path.join(ROOT, path.strip("/") + ".html"))) and f"https://sfxsupport.com{path}</loc>" not in sm:
             issues.append(("FAIL", "sitemap.xml", 0, "R19-sitemap", f"{path} is not in sitemap.xml; search engines are not told about it (RULES 7.17)"))
 
 

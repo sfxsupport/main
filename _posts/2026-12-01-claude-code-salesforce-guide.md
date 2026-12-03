@@ -10,7 +10,7 @@ layout: blog-post
 sfx_blog: true
 featured: false
 title: "Claude Code for Salesforce Developers: The salesforce-development Plugin"
-seo_title: "Claude Code for Salesforce: The salesforce-development Plugin"
+seo_title: "Claude Code for Salesforce: salesforce-development Plugin"
 description: "Install the official salesforce-development plugin in Claude Code, authorize an org, and learn what its skills, agent and deploy-safety hooks do."
 date: 2026-12-01 09:00:00 +0530
 last_modified_at: 2026-12-01 09:00:00 +0530
@@ -34,8 +34,8 @@ image_alt: "Claude Code for Salesforce developers: the salesforce-development pl
 proficiency: "Intermediate"
 answer: "Salesforce ships an official Claude Code plugin called salesforce-development in the forcedotcom/sf-skills repo. Install it with /plugin install salesforce-development@claude-plugins-official, authorize an org with sf org login web, and Claude Code gets skills for Apex, SOQL, Flow, metadata deploy and permission sets, plus hooks that stop a production deploy until you confirm it."
 faq:
-  - q: "How do I install the Salesforce plugin in Claude Code?"
-    a: "Start Claude Code and run /plugin install salesforce-development@claude-plugins-official. To get releases straight from Salesforce, run /plugin marketplace add forcedotcom/sf-skills and then /plugin install salesforce-development@salesforce. Keep only one copy enabled."
+  - q: "Is there an official Claude Code plugin for Salesforce?"
+    a: "Yes. Salesforce publishes the salesforce-development plugin in the forcedotcom/sf-skills repo, and Claude Code installs it with the /plugin commands. It adds skills, an agent, hooks and MCP servers for Salesforce DX work."
   - q: "What do I need before installing the salesforce-development plugin?"
     a: "The plugin README lists Claude Code 2.1.222 or later, Node.js LTS, the Salesforce CLI (sf) and Python 3.8 or later. You also need an authorized org, for example from sf org login web --alias my-org --set-default."
   - q: "Can Claude Code deploy to production by itself with this plugin?"
@@ -141,7 +141,7 @@ Open Claude Code from a Salesforce DX project folder, the one with `sfdx-project
 ## What do the skills, agent and hooks do?
 {: #what-it-does}
 
-The README groups the skills by job. These are the ones most developers touch first:
+The `salesforce-development` plugin gives Claude Code named skills for Apex, Flow and data work, a `salesforce-dev` agent that switches on inside a DX project, and hooks that run around your commands. The README groups the skills by job. These are the ones most developers touch first:
 
 | Job | Skills (names from the README) |
 | :--- | :--- |
@@ -185,16 +185,16 @@ Still, treat the gate as a seatbelt. Read the diff before you type the confirmat
 ## Which prompts work well?
 {: #prompts}
 
-Name the component and the target org in each prompt, and the `salesforce-development` plugin maps it to a skill. These prompts come from the README.
+Name the component and the target org in each prompt, and the `salesforce-development` plugin maps it to a skill. These examples are in our own words.
 
 ```text
-Create an Apex service class to handle Account territory assignments.
-Write test class for AccountTerritoryService and run it.
-Generate a custom object Project__c with fields for Name, Status, Due Date, and Owner.
-Build a permission set that grants read access to Accounts and Contacts.
-Deploy the current changes to my sandbox.
-Validate a deployment to production.
-What can I do here?
+Write an Apex service class that reassigns open Cases when an Account owner changes.
+Generate tests for CaseReassignmentService and run them.
+Create a custom object Invoice__c with fields for Number, Status and Due Date.
+Create a permission set that lets support agents read Cases and Contacts.
+Deploy my current changes to the sandbox named dev1.
+Run a validation-only deploy to production. Do not deploy.
+What can this plugin do for me?
 ```
 
 Here is a short flow that works well for a new feature:
@@ -231,9 +231,9 @@ The plugin has its own telemetry. The README says `SF_DISABLE_TELEMETRY=true` tu
 - [Salesforce DX MCP Server End of Life: What to Use Instead](/blog/salesforce-dx-mcp-server-end-of-life/): why the old server was retired and how to remove it.
 - [Call the Claude API from Apex with Named Credentials](/blog/call-claude-api-from-apex/): when your own Apex code should call a model.
 - [Connect Salesforce Sales in Claude Beta](/blog/salesforce-claude-beta-connector-setup/): the Claude connector for Salesforce, with OAuth and per-user connection checks.
+- [Salesforce CI/CD & Deployment: Guide and Interview Q&A](/deployment-cicd/): how production deploys work without the plugin: change sets, Salesforce CLI and unlocked packages.
 
 Need this set up across your team's Salesforce orgs? See [our Salesforce services](/services/).
-- [Salesforce CI/CD & Deployment: Guide and Interview Q&A](/deployment-cicd/): how production deploys work without the plugin: change sets, Salesforce CLI and unlocked packages.
 
 ## Official sources
 {: #official-sources}

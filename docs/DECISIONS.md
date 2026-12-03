@@ -154,7 +154,7 @@ Human-only for now: Cloudflare AI-bot setting, GA4 AI channel group, "How did yo
 
 ### A-04 (2 Dec 2026): a pasted third-party SEO report, checked against the live site
 - Confirmed and fixed: homepage claimed "80+ curated questions", the interview page has 48 (index.html now says 48, R18 keeps it honest).
-- Confirmed, not changed (they are strategy calls for the founder): the homepage H1 is a slogan; the homepage og:title is 86 characters against a 59-character title; the same FinalLogo OG image is used on most pages; `/services/` sprints are sections with anchors, not their own URLs; homepage meta keywords are ignored by Google.
+- Confirmed, not changed (they are strategy calls for the founder): the homepage H1 is a slogan; the homepage og:title was 86 characters against a 59-character title (shortened to match on 3 Dec 2026); the same FinalLogo OG image is used on most pages; `/services/` sprints are sections with anchors, not their own URLs; homepage meta keywords are ignored by Google.
 - Wrong or already done in the report: robots.txt and sitemap.xml work (71 URLs, AI bots allowed); Organization schema with sameAs exists; the interview, apex-triggers, services and training pages already have FAQPage, TechArticle, BreadcrumbList, ProfessionalService or Course schema.
 - Left alone on purpose: Travel Manager stays on this domain (founder decision, see project notes).
 

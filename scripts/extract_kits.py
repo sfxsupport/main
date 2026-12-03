@@ -56,7 +56,7 @@ def extract(post):
     files, missing = {}, []
     for path in listed:
         base = os.path.basename(path)
-        if base.endswith("-meta.xml"):
+        if base.endswith((".cls-meta.xml", ".trigger-meta.xml")):
             kind = "ApexTrigger" if base.endswith(".trigger-meta.xml") else "ApexClass"
             files[path] = (f'<?xml version="1.0" encoding="UTF-8"?>\n<{kind} xmlns="http://soap.sforce.com/2006/04/metadata">\n'
                            f"    <apiVersion>{api}</apiVersion>\n    <status>Active</status>\n</{kind}>\n")
@@ -85,7 +85,7 @@ def extract(post):
 
 
 def readme(info):
-    tests = ",".join(info["tests"])
+    tests = " ".join("--tests " + t for t in info["tests"])  # sf wants the flag repeated, not comma-joined
     return f"""# {info['title']}
 
 Working code from the SFX guide: https://sfxsupport.com{info['post']}
@@ -101,7 +101,7 @@ Working code from the SFX guide: https://sfxsupport.com{info['post']}
 From this folder, with Salesforce CLI and an authenticated Developer Edition or sandbox org:
 
 ```bash
-sf project deploy start --source-dir force-app --target-org my-dev-org --test-level RunSpecifiedTests --tests {tests} --wait 10
+sf project deploy start --source-dir force-app --target-org my-dev-org --test-level RunSpecifiedTests {tests} --wait 10
 ```
 
 Run it in a Developer Edition org or sandbox first, never straight in production. Replace `my-dev-org` with your org alias.
@@ -133,6 +133,7 @@ def main():
              "sourceApiVersion": info["api"]}, indent=2) + "\n")
         open(os.path.join(d, "README.md"), "w").write(readme(info))
         index.append(info)
+    os.makedirs(out, exist_ok=True)
     json.dump({"solutions": index, "skipped": skipped}, open(os.path.join(out, "INDEX.json"), "w"), indent=1)
     print(f"{len(index)} solutions written, {len(skipped)} skipped")
     for s in skipped:
