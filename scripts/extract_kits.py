@@ -8,7 +8,7 @@ Honest by construction (RULES 7.13): a post becomes a solution only if
   - its front matter has `tested_on` (we ran it, RULES 2.2),
   - its Solution kit lists force-app files, and EVERY listed Apex class/trigger is found as a code block in the post,
   - an apiVersion is known.
-Anything else is skipped and reported, never guessed. The output still has to pass `validate_kits.sh`
+Anything else is skipped and reported, never guessed. The output still has to pass `tools/validate.sh`
 (a check-only deploy plus the tests, against the dummy org) before it is published.
 """
 import json, os, re, shutil, sys
@@ -37,7 +37,7 @@ def extract(post):
     info = {"slug": slug, "post": fm_get(fm, "permalink"), "title": fm_get(fm, "title"), "tested_on": fm_get(fm, "tested_on")}
     if not info["tested_on"]:
         return None, info, "no tested_on in front matter (not run by us, RULES 2.2)"
-    m = re.search(r"(?m)^##\s+Solution kit.*?$(.*)", body, re.S)
+    m = re.search(r"(?m)^##\s+Solution kit.*?$(.*?)(?=^##\s|\Z)", body, re.S | re.M)
     if not m:
         return None, info, "no Solution kit section"
     kit = m.group(1)

@@ -83,7 +83,7 @@ The `salesforce-development` plugin is a Claude Code plugin from Salesforce, in 
 - **Hooks:** scripts that run around your commands, including a production deploy-safety gate.
 - **MCP servers:** metadata helpers such as `salesforce-metadata-experts`.
 
-The `salesforce-development` plugin exists because the old local MCP server is gone. For the full story, see [Salesforce DX MCP Server End of Life](/blog/salesforce-dx-mcp-server-end-of-life/). This post covers the replacement in daily use.
+The `salesforce-development` plugin exists because the old local MCP server reached end of life and is no longer supported. For the full story, see [Salesforce DX MCP Server End of Life](/blog/salesforce-dx-mcp-server-end-of-life/). This post covers the replacement in daily use.
 
 ## How do I install the `salesforce-development` plugin in Claude Code?
 {: #install}
@@ -128,7 +128,7 @@ To update later, run `/plugin update salesforce-development@claude-plugins-offic
 ## How do I connect the `salesforce-development` plugin to my Salesforce org?
 {: #auth}
 
-The `salesforce-development` plugin does not store your password. Its hooks and MCP host call the Salesforce CLI, so they use whatever org `sf` is logged in to. Log in once:
+The `salesforce-development` plugin does not store your password. Its hooks and MCP host call the Salesforce CLI, so they use the target org you configured (`SF_TARGET_ORG`, `SFDX_TARGET_ORG` or the project's `target-org`). Log in once:
 
 ```bash
 sf org login web --alias my-org --set-default
