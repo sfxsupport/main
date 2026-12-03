@@ -433,8 +433,6 @@ That answer identifies the ambiguity, the database race, the difference between 
 
 If you need help reviewing an integration retry design or duplicate-record incident, [contact SFX Support](/contact/), email **founders@sfxsupport.com**, or message us on WhatsApp at **+91-9414849173**.
 
-To choose between REST, SOAP, Bulk and Pub/Sub for the integration itself, see [Salesforce Integration Patterns, APIs & Interview Questions](/integration-patterns/).
-
 ## Sources
 
 - [Integration Patterns — Salesforce Architects](https://architect.salesforce.com/docs/architect/fundamentals/guide/integration-patterns)

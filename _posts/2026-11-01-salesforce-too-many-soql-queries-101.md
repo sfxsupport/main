@@ -424,8 +424,6 @@ The strongest design does not merely stay at 99 queries in today's test. It keep
 
 Need a second pair of eyes on a Salesforce production incident? Contact SFX Support at [founders@sfxsupport.com](mailto:founders@sfxsupport.com), call [+91-7611896026](tel:+917611896026), or [message us on WhatsApp](https://wa.me/919414849173).
 
-For the other per-transaction Apex limits next to the SOQL one, see [Salesforce Governor Limits: Full List and How to Avoid Them](/governor-limits/).
-
 ## Official Salesforce sources
 {: #sources}
 
