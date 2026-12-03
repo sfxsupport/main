@@ -202,7 +202,7 @@ Here is a short flow that works well for a new feature:
 1. Ask for the class and its test class in one prompt.
 2. Ask Claude Code to run the tests and fix any failure.
 3. Ask it to deploy to your sandbox.
-4. Only then validate against production, and confirm in your own words when the gate asks.
+4. Only then validate against production, and when the gate asks, reply with exactly `confirm production deploy to <alias>` and nothing else.
 
 `/salesforce-development:discover` lists what the plugin can do. It helps when you do not know a skill name.
 
