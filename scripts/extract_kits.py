@@ -8,8 +8,8 @@ Honest by construction (RULES 7.13): a post becomes a solution only if
   - its front matter has `tested_on` (we ran it, RULES 2.2),
   - its Solution kit lists force-app files, and EVERY listed Apex class/trigger is found as a code block in the post,
   - an apiVersion is known.
-Anything else is skipped and reported, never guessed. The output still has to pass `tools/validate.sh`
-(a check-only deploy plus the tests, against the dummy org) before it is published.
+Anything else is skipped and reported, never guessed. Validation is a separate step: before anything is published, the output is run through the check-only deploy and tests
+of the salesforce-solutions repository (its tools/validate.sh, against the dummy org). This script does not run it.
 """
 import json, os, re, shutil, sys
 
@@ -106,7 +106,7 @@ sf project deploy start --source-dir force-app --target-org my-dev-org --test-le
 
 Run it in a Developer Edition org or sandbox first, never straight in production. Replace `my-dev-org` with your org alias.
 
-Independent code from SFX Support, not affiliated with or endorsed by Salesforce. MIT license (see the repository root).
+Independent code from SFX Support, not affiliated with or endorsed by Salesforce. Licence: see the LICENSE file in the repository these kits are published to.
 """
 
 
