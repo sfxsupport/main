@@ -69,7 +69,7 @@ toc:
     label: "Official sources"
 ---
 
-Claude Code can write Apex, run SOQL and deploy metadata. On its own it does this by guessing at `sf` commands. Salesforce now publishes an official plugin that gives it proper skills and a safety gate instead.
+Claude Code can write Apex, run SOQL and deploy metadata. Without extra setup it has no Salesforce-provided workflow guidance. Salesforce now publishes an official plugin that adds skills and a safety gate.
 
 This guide shows how to install it, connect an org and use it day to day. We did not run the plugin install ourselves for this post, so everything below comes from the official README, checked on 1 Dec 2026. Read the hook output the first time the deploy gate fires, because that is where your own setup matters most.
 
@@ -123,7 +123,12 @@ Install the `salesforce-development` plugin from inside Claude Code with the `/p
 
    `setup` is optional and validates your environment. `status` shows what the plugin sees.
 
-To update later, run `/plugin update salesforce-development@claude-plugins-official`. To remove it, run `/plugin uninstall salesforce-development@claude-plugins-official`.
+To update later, match the source you installed from:
+
+- **Official marketplace:** updates arrive automatically. To update by hand, run `/plugin update salesforce-development@claude-plugins-official`.
+- **Salesforce marketplace:** run `/plugin marketplace update salesforce`, then `/plugin update salesforce-development@salesforce`.
+
+To remove it, run `/plugin uninstall salesforce-development@claude-plugins-official`, or `/plugin uninstall salesforce-development@salesforce` if you installed from the Salesforce marketplace. If you added the `salesforce` marketplace, also run `/plugin marketplace remove salesforce`.
 
 ## How do I connect the `salesforce-development` plugin to my Salesforce org?
 {: #auth}
