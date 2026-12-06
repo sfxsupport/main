@@ -1,0 +1,384 @@
+---
+topic_research:
+  source: "research"
+  new_market: false
+  scores: {"demand": 2, "ai_fit": 3, "gap": 3, "timely": 0}
+  evidence:
+    - "https://salesforce.stackexchange.com/questions/439750/knowledge-custom-retriever-with-dynamic-pre-filter-how-to-use-apex-method-in-d"
+layout: blog-post
+sfx_blog: true
+featured: false
+title: "Bind Apex Values to a Salesforce Retriever Filter"
+seo_title: "Retriever Dynamic Pre-Filter: Bind Apex Values"
+description: "Fix a Salesforce custom retriever dynamic filter Apex failure by running Apex as an action, then binding its output through the pre-filter picker."
+date: 2026-12-06 06:58:00 +0530
+last_modified_at: 2026-12-06 06:58:00 +0530
+permalink: /blog/salesforce-retriever-dynamic-prefilter-apex/
+primary_category: "Salesforce Troubleshooting"
+series: "Data Cloud RAG"
+categories:
+  - salesforce-ai
+tags:
+  - salesforce custom retriever dynamic filter apex
+  - Prompt Builder
+  - Salesforce Knowledge
+  - Data Cloud RAG
+  - dynamic pre-filter
+  - Apex
+reading_time: "10 min read"
+og_type: article
+author_name: "Abhay Nama"
+author_url: "https://www.linkedin.com/in/abhay-nama-0739793a7/"
+image: /assets/images/blog/salesforce-retriever-dynamic-prefilter-apex.jpg
+image_alt: "SFX Salesforce Troubleshooting banner showing the error: A custom Knowledge retriever does not resolve an Apex-calculated value in its dynamic pre-filter."
+proficiency: "Intermediate"
+answer: "A retriever pre-filter placeholder does not execute an Apex expression. Add the invocable Apex method as an earlier Prompt Builder action, then select its text output from the pre-filter resource picker. Also confirm that the retriever is active, its condition is Dynamic, and the returned language code matches the indexed Knowledge value."
+faq:
+  - q: "Can a Salesforce retriever pre-filter call Apex directly?"
+    a: "Do not type an Apex expression directly into the pre-filter. Add Apex as a Prompt Builder action, then select the action output from the pre-filter resource picker."
+  - q: "Why does Prompt Builder say the retriever data provider is invalid?"
+    a: "The retriever may be missing, inactive, inaccessible, or incorrectly configured. An unresolved pre-filter source can also make the retriever action fail during prompt resolution."
+  - q: "Does capabilityType fix an Apex dynamic pre-filter?"
+    a: "No. Current Salesforce documentation says capabilityType is no longer required for Apex used in prompt templates. It does not turn an Apex merge expression into a retriever pre-filter binding."
+  - q: "Why does a valid language pre-filter return no Knowledge articles?"
+    a: "Compare the Apex output with the exact indexed language value. A null value, a code-format difference, missing access, or an unindexed article can produce zero results without causing a provider-resolution error."
+  - q: "How many dynamic retriever filters can Salesforce use?"
+    a: "Salesforce supports up to 10 dynamic filter conditions on an individual retriever. Each placeholder can contain at most 40 characters and must follow Salesforce's naming rules."
+extra_css:
+  - /assets/css/blog.css
+toc:
+  - id: what-error-means
+    label: "What the error means"
+  - id: why-error-happens
+    label: "Common causes"
+  - id: fix-error
+    label: "Working fix"
+  - id: diagnose-error
+    label: "Diagnosis"
+  - id: reproduce-error
+    label: "Safe reproduction"
+  - id: prevent-error
+    label: "Prevention"
+  - id: related-errors
+    label: "Related errors"
+  - id: official-sources
+    label: "Official sources"
+  - id: solution-kit
+    label: "Solution kit"
+---
+
+```text
+An error occurred during generation. Error occurs resolving a data provider: EinsteinSearch:Custom_KA_All_Records_and_Fields_Def_Retriev_1Cx_Z1d4b89b929. The data provider is either invalid or no longer exists.
+```
+
+This appears in Prompt Builder Preview when a Knowledge Answers template resolves a custom Einstein Search retriever. Administrators and developers usually hit it after placing an Apex-style expression in a dynamic pre-filter.
+
+## What does “the data provider is either invalid or no longer exists” mean?
+{: #what-error-means}
+
+Prompt Builder could not resolve the retriever action before sending the prompt to the model. The message does not prove that the retriever was deleted.
+
+Salesforce documents a general `DATA_PROVIDER_INVALID` error for a provider that does not exist, has incomplete configuration, or is inaccessible. Salesforce does not confirm that every Preview message shown above maps to that exact error code.
+
+The reported configuration used this value in the pre-filter:
+
+```text
+{!$Apex:LEXAI_KnowledgeLanguageService}
+```
+
+That expression treats an Apex resource name as the filter value. A dynamic retriever placeholder accepts a runtime value, but it does not call Apex by itself.
+
+Salesforce's supported pre-filter process is to click the Pre-filter field and choose a source through the resource picker. Apex can supply that source when it is configured as an earlier action. Prompt Builder then passes the action output into the retriever action.
+
+The provider identifier after `EinsteinSearch:` is generated for the org. Do not copy the identifier from another org or article.
+
+The original [Salesforce Stack Exchange report](https://salesforce.stackexchange.com/questions/439750/knowledge-custom-retriever-with-dynamic-pre-filter-how-to-use-apex-method-in-d) had 93 views and no confirmed answer when reviewed on December 6, 2026. Adding `capabilityType` had already been tried and did not solve the binding.
+
+## Why do I get a Salesforce custom retriever dynamic filter Apex failure?
+{: #why-error-happens}
+
+The usual cause is an Apex expression entered where Prompt Builder expects a selected runtime resource. Check the binding first, then the retriever, permissions, and returned value.
+
+| Cause | How to confirm | Fix |
+|---|---|---|
+| Apex expression was typed into the pre-filter | Replace it temporarily with a supported resource selected from the picker | Add Apex as an earlier action and select its text output in the pre-filter picker |
+| Retriever reference is stale or invalid | Open AI Models and confirm that the named retriever exists and has an active version | Remove the retriever action from the template and insert the current retriever again |
+| Filter condition is not Dynamic | The Prompt Builder retriever settings do not show a Pre-filter field | Edit the retriever condition in AI Models, enable Dynamic, save, and activate |
+| Pre-filter has no binding | The Pre-filter field is empty or contains manually entered text instead of a selected resource | Click the field and select an available resource |
+| User lacks access | Preview works for an administrator but fails for the agent or runtime user | Assign the required Prompt Builder, Data Cloud, Apex, Knowledge, record, and field access |
+| Apex returns null or the wrong language format | Log or test the Apex result, then compare it with indexed values in the retriever playground | Return a non-null text value that exactly matches the indexed Knowledge language |
+| Retriever works but Knowledge results disappear | The playground returns articles, but Knowledge Answers collapses or omits them | Return `SourceRecordId` from the custom retriever |
+
+A valid filter that returns zero records is different from a provider-resolution failure. Zero records usually point to the filter value, access, or indexing. Resolution failure means Prompt Builder could not prepare or execute the action correctly.
+
+## How do I fix a Salesforce custom retriever dynamic filter Apex failure?
+{: #fix-error}
+
+Run the language calculation as an invocable Apex action before the retriever. Bind the action's `Prompt` output through the Pre-filter resource picker instead of typing an Apex token.
+
+### Bad pattern
+
+This class shape and direct binding are unsuitable for the pre-filter workflow:
+
+```apex
+public with sharing class LEXAI_KnowledgeLanguageService {
+    @InvocableMethod(label='Get Knowledge Language')
+    public static List<String> getKnowledgeLanguage() {
+        User runningUser = [
+            SELECT LanguageLocaleKey
+            FROM User
+            WHERE Id = :UserInfo.getUserId()
+        ];
+        return new List<String>{ runningUser.LanguageLocaleKey };
+    }
+}
+```
+
+```text
+Pre-filter: {!$Apex:LEXAI_KnowledgeLanguageService}
+```
+
+The token does not identify an output field. Typing it also bypasses the resource picker that Prompt Builder uses to create the action binding.
+
+### Fixed Apex class
+
+Create `KnowledgeLanguageProvider.cls`:
+
+```apex
+public with sharing class KnowledgeLanguageProvider {
+    public class Request {
+    }
+
+    public class Response {
+        @InvocableVariable(
+            label='Language'
+            description='Knowledge language code for the running user'
+        )
+        public String Prompt;
+    }
+
+    @InvocableMethod(
+        label='Get Knowledge Language'
+        description='Returns the running user language for a retriever filter'
+    )
+    public static List<Response> getLanguage(List<Request> requests) {
+        if (requests == null || requests.isEmpty()) {
+            throw new IllegalArgumentException('One request is required.');
+        }
+
+        User runningUser = [
+            SELECT LanguageLocaleKey
+            FROM User
+            WHERE Id = :UserInfo.getUserId()
+        ];
+
+        Response result = new Response();
+        result.Prompt = runningUser.LanguageLocaleKey;
+        return new List<Response>{ result };
+    }
+}
+```
+
+Current Salesforce documentation says an Apex prompt resource must accept `List<Request>` and return `List<Response>`. The response contains one string member named `Prompt`. Salesforce also says `capabilityType` is no longer required.
+
+If your Knowledge index stores a custom language field, replace `LanguageLocaleKey` with the source used by that index. Do not convert `en_US` to `en-US` unless the indexed field actually contains `en-US`.
+
+### Test class
+
+Create `KnowledgeLanguageProviderTest.cls`:
+
+```apex
+@IsTest
+private class KnowledgeLanguageProviderTest {
+    @IsTest
+    static void returnsLanguageStoredForRunningUser() {
+        User storedUser = [
+            SELECT LanguageLocaleKey
+            FROM User
+            WHERE Id = :UserInfo.getUserId()
+        ];
+
+        KnowledgeLanguageProvider.Request request =
+            new KnowledgeLanguageProvider.Request();
+
+        Test.startTest();
+        List<KnowledgeLanguageProvider.Response> results =
+            KnowledgeLanguageProvider.getLanguage(
+                new List<KnowledgeLanguageProvider.Request>{ request }
+            );
+        Test.stopTest();
+
+        System.assertEquals(1, results.size());
+        System.assertNotEquals(null, results[0].Prompt);
+        System.assertEquals(
+            storedUser.LanguageLocaleKey,
+            results[0].Prompt
+        );
+    }
+}
+```
+
+The language assertion reads the expected value from the database. It therefore remains valid if org automation changes the user's language.
+
+### Bind the output in Prompt Builder
+
+1. Go to **Setup → Prompt Builder**.
+2. Open the Knowledge prompt template and create an editable version.
+3. Add an Apex action before the retriever. Use **Insert Resource → Apex → Configure Apex** and select **Get Knowledge Language**.
+4. Add or select the custom retriever action.
+5. Under **Template Settings → Search Parameters**, click the Pre-filter field.
+6. Select the language output from the Apex action in the resource picker.
+7. Do not type an `$Apex` expression into that field.
+8. Click **Apply and Insert**, then save the template.
+9. Preview with a query that has a published article in the selected language.
+10. Review the resolved prompt and generated response before activating the version.
+
+Salesforce documents passing an earlier action's output into a later action's input. The exact generated token can vary with the action name and editor version, so select it instead of hand-writing it.
+
+If the template does not expose the Apex output in its pre-filter picker, Salesforce has not documented direct Apex-to-prefilter binding for that template configuration. Use a custom template that supports both actions, or bind an existing text input or record field that the picker exposes. Do not guess a merge-field syntax.
+
+## How do I diagnose the retriever error step by step?
+{: #diagnose-error}
+
+Start with a known literal value in the retriever playground. This separates retriever and index problems from Prompt Builder action binding problems.
+
+1. Open **Setup → AI Models**. Salesforce previously called this area Einstein Studio.
+2. Open the individual retriever used by the prompt template.
+3. Confirm that its search index exists and is active.
+4. Confirm that the language condition has **Dynamic** selected.
+5. Test the retriever in its playground with a known indexed language value.
+6. Confirm that the expected article appears.
+7. For Knowledge Answers, confirm that the returned fields include `SourceRecordId`.
+8. Open **Setup → Prompt Builder** and inspect the template's Resources or actions.
+9. Confirm that both the Apex action and current retriever exist.
+10. Select the Apex output again through the Pre-filter picker.
+11. Save and preview as the same user context that fails at runtime.
+
+Next, check access. Salesforce lists these permissions for the documented pre-filter workflow:
+
+- **Prompt Template Manager** to create and manage templates.
+- **Data Cloud** to create and manage retrievers.
+- **Data Cloud User** to run prompts with Einstein Search.
+
+The runtime user also needs access to the Apex class, Knowledge content, indexed data, objects, and fields used by the actions. Compare administrator Preview with the agent user's execution.
+
+Finally, inspect the returned value. Test the Apex class independently and compare its output character for character with the indexed language. Check nulls, spaces, case, underscores, hyphens, and the filter operator.
+
+Salesforce supports up to **10** dynamic conditions per individual retriever. A placeholder can have at most **40 characters**. It must begin with a letter, contain no spaces, and be unique among the pre-filter fields.
+
+`ArrayOfTexts` is not supported. Filter values cannot contain single quotes. Text values allow up to 255 characters, or 254 with `LIKE`. In Prompt Builder, append `%` when a dynamic `LIKE` filter needs prefix matching.
+
+## How do I reproduce the dynamic pre-filter problem safely?
+{: #reproduce-error}
+
+Reproduce the binding failure only in a non-production org with the required Data Cloud and Agentforce features. A standard Developer Edition is not listed among Salesforce's supported editions for this feature.
+
+Salesforce documents prefilters for Enterprise, Performance, and Unlimited Editions with an eligible Einstein or Agentforce entitlement. A normal Developer Edition can still compile and test the Apex class, but it may not provide AI Models, a search index, retrievers, or Prompt Builder generation.
+
+In an enabled test org:
+
+1. Publish two test Knowledge articles in different languages.
+2. Include the language and `SourceRecordId` fields in the relevant search index and retriever output.
+3. Create an individual retriever with `Language Equal To {!$KnowledgeLanguage}`.
+4. Enable **Dynamic** for that condition.
+5. Activate the retriever.
+6. Add it to a draft Knowledge prompt template.
+7. Enter an Apex expression manually in the Pre-filter field, if the editor permits it, and preview to observe the resolution failure.
+8. Remove that value.
+9. Add `KnowledgeLanguageProvider` as an earlier action.
+10. Select its `Prompt` output through the Pre-filter picker.
+11. Preview again with a query answered by the article in the running user's language.
+
+Use synthetic articles only. Retriever generation can consume entitled AI usage, so keep the reproduction small.
+
+## How do I prevent Salesforce retriever pre-filter failures?
+{: #prevent-error}
+
+Treat every dynamic pre-filter as a typed action input. Select sources through Prompt Builder and verify the binding after changing Apex, retrievers, indexes, or template versions.
+
+Keep these controls in the release checklist:
+
+- Test the retriever independently with one known query and filter value.
+- Reject null or blank language values before retrieval.
+- Keep language-code conversion in one Apex method.
+- Verify that the prompt's runtime user can execute the Apex class.
+- Reinsert actions after renaming or replacing their underlying resources.
+- Include `SourceRecordId` for custom retrievers used by Knowledge Answers.
+- Preview the saved version that will be activated.
+- Recreate and validate retrievers in each destination org.
+
+Salesforce states that change sets and Metadata API deployments do not include Einstein Search retriever or search-index metadata with the prompt. Those parts need destination-org configuration and validation.
+
+For broader design choices, read [Flow or Apex? A Decision Guide for Real Salesforce Requirements](/blog/salesforce-flow-vs-apex-decision-guide/) and [Top 30 Salesforce Data Cloud Interview Questions and Answers](/blog/salesforce-data-cloud-interview-questions-answers/).
+
+Need this fixed in your org? [SFX can build it](/services/) with a written scope and fixed quote.
+
+## What errors are related to a retriever pre-filter failure?
+{: #related-errors}
+
+These errors identify nearby resolution problems but require different fixes:
+
+- `DATA_PROVIDER_INVALID`: A provider is missing, misconfigured, or inaccessible.
+- `INPUT_RESOLUTION_FAILURE`: A required input is absent, unreadable, or has the wrong type.
+- `TEMPLATE_NO_ACTIVE_VERSION`: The requested prompt template has no active version.
+- `TEMPLATE_QUERY_INVALID`: A template query references an invalid or inaccessible object or field.
+- `TEMPLATE_FIELD_INVALID`: A referenced field is missing, inaccessible, or incompatible.
+- `OUTPUT_LANGUAGE_RESOLUTION_FAILURE`: The requested output language is unsupported or invalid.
+
+Indexing issues and missing `SourceRecordId` normally explain absent or collapsed Knowledge results after retrieval. They do not, by themselves, prove why a provider failed during prompt resolution.
+
+## What are the official sources for Salesforce retriever pre-filters?
+{: #official-sources}
+
+The following Salesforce documentation was reviewed on December 6, 2026:
+
+- [Customize Retriever Output with Prefilters](https://help.salesforce.com/s/articleView?id=ai.prompt_builder_prefilters.htm&language=en_US&type=5)
+- [Retriever Filters Reference](https://help.salesforce.com/s/articleView?id=data.c360_a_retriever_filter_reference.htm&language=en_US&type=5)
+- [Grounding with Apex Merge Fields](https://help.salesforce.com/s/articleView?id=prompt_builder_ground_apex.htm&language=en_US&type=5)
+- [Pass Data Between Actions in Prompt Builder](https://help.salesforce.com/s/articleView?id=ai.prompt_builder_configure_data_piping.htm&language=en_US&type=5)
+- [Prompt Builder Errors](https://developer.salesforce.com/docs/ai/agentforce/guide/error-ref-prompt-builder.html)
+- [Agent Unable to Retrieve Expected Knowledge Responses](https://help.salesforce.com/s/articleView?id=005317459&language=en_US&type=1)
+- [Prompt Builder Limitations](https://help.salesforce.com/s/articleView?id=ai.prompt_builder_limitations.htm&language=en_US&type=5)
+
+## What is included in the solution kit?
+{: #solution-kit}
+
+The deployable solution contains the Apex provider, its test, and their metadata files:
+
+```text
+force-app/main/default/classes/
+├── KnowledgeLanguageProvider.cls
+├── KnowledgeLanguageProvider.cls-meta.xml
+├── KnowledgeLanguageProviderTest.cls
+└── KnowledgeLanguageProviderTest.cls-meta.xml
+```
+
+Use this metadata content for both `.cls-meta.xml` files:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<ApexClass xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>60.0</apiVersion>
+    <status>Active</status>
+</ApexClass>
+```
+
+Deploy the classes:
+
+```bash
+sf project deploy start \
+  --source-dir force-app/main/default/classes \
+  --target-org myOrg
+```
+
+Run the focused test:
+
+```bash
+sf apex run test \
+  --tests KnowledgeLanguageProviderTest \
+  --result-format human \
+  --wait 10 \
+  --target-org myOrg
+```
+
+After deployment, manually add the Apex action before the retriever and select its output in the Pre-filter resource picker. Also create or validate the search index and retriever in the destination org because Salesforce does not move that complete Einstein Search configuration with the Apex classes.
