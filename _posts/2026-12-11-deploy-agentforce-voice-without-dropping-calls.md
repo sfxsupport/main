@@ -28,7 +28,7 @@ today:
   - "**Gemini Transcribe**: How well does it hear a serial number over speakerphone?"
   - "**AWS Marketplace**: Your Singapore pilot may hinge on who sends the invoice."
 ai_question: "Would you keep a legacy Apex action callable for another release cycle to preserve your Agentforce Voice rollback?"
-answer: "Salesforce published Agentforce Voice deployment guidance on December 9, 2026. In its tests, open calls stayed on their original agent version through activation and rollback. Shared Apex and Flow changes can still affect those calls. Keep action inputs compatible and rehearse restoring the agent and its dependencies in a sandbox."
+answer: "Salesforce published Agentforce Voice deployment guidance on 9 December 2026. In its tests, open calls stayed on their original agent version through activation and rollback. Shared Apex and Flow changes can still affect those calls. Keep action inputs compatible and rehearse restoring the agent and its dependencies in a sandbox."
 faq:
   - q: "Does activating a new Agentforce Voice version drop live calls?"
     a: "In Salesforce’s tests, open calls stayed connected on the version they started with. New calls may briefly reach the old version after activation."
@@ -56,36 +56,38 @@ ai_takes:
     missed: "Keeping legacy Apex callable gives false confidence if an untested release-management tool pushes an active Flow change that still breaks prior agent calls."
 ---
 
-You can fix your voice agent’s instructions while the support line stays open. But a call can stay connected and still leave a customer repeating their story to a rep.
+A caller can stay connected through a software release and still have to repeat their story to a support rep.
 
 ## The story
 
-On December 9, 2026, Salesforce published nine deployment tips after testing live calls. The open test call stayed on its original agent version through activation and rollback. A new version deploys inactive. After activation, it can take a short time to pick up all new calls. [Salesforce’s deployment tests](https://www.salesforce.com/blog/live-voice-agent-deploy-tips/)
+On 9 December 2026, Salesforce published nine deployment tips after testing live calls. The open test call stayed on its original agent version through activation and rollback. A new version deploys inactive. After activation, some new calls may briefly still reach the previous version. [Salesforce’s deployment tests](https://www.salesforce.com/blog/live-voice-agent-deploy-tips/)
 
-Apex and Flow follow a different timetable. Apex changes take effect at deployment. A new Flow version takes effect when it’s active. Both agent versions use those shared actions, so a caller who dialled before the deploy can still hit the new code.
+Apex changes take effect at deployment. A Flow version takes effect when it becomes active. Both agent versions share those actions, so callers already on the line can hit the new logic. [Salesforce Flow guide](/flows-process-builder/)
 
-Say your warranty lookup takes a serial number. You add a required purchase date to its Apex action. The old agent still sends only the serial number. Its next lookup can fail while the new agent is still waiting for activation.
+Say your warranty lookup takes a serial number. If its Apex action starts requiring a purchase date, the old agent’s next lookup can fail before the new version is even active.
 
-Salesforce ran its tests with the Salesforce CLI and Metadata API. The tests left release-management tools untested. There’s also a catch when you roll back. Reactivating the previous agent version leaves the changed Apex or Flow in place.
+Salesforce tested with the Salesforce CLI and Metadata API and left release-management tools untested. Reactivating the previous agent version leaves the deployed Apex and active Flow in place. [Salesforce’s test scope and rollback results](https://www.salesforce.com/blog/live-voice-agent-deploy-tips/)
 
 <!-- ai-panel -->
 
 ## Do this
 
-1. **Keep the input optional.** Deploy the Apex change first and preserve the existing lookup when the field is absent. Preview the new version in Agentforce Builder with live actions. Check every path that calls the lookup.
-2. **Rehearse with two phones in a sandbox.** Keep one call open and run the lookup again after deployment. Activate the new version. After a few minutes, check a fresh call’s session trace, the record of its turns, for the new version.
-3. **Practise both restores.** Rehearse reactivating the previous agent and restoring the shared Apex or Flow independently. Require the new input once older calls have ended and your rollback target can supply it.
+Rehearse the Agentforce Voice release with your deployment tools and two phones in a sandbox. Check that shared Apex and Flow actions work for both agent versions.
 
-**Our read:** Make the two-phone test a release requirement for shared action changes. A deployment can pass while the caller gets stuck at the warranty lookup.
+1. **Keep the purchase date optional.** Start a call on the active version. Deploy the Apex change and repeat the warranty lookup on that call without a purchase date.
+2. **Deploy and preview the new agent version.** Package only the new version’s agent files. Including the active version’s files causes the whole deployment to fail. Preview with live actions in Agentforce Builder and verify that every lookup invocation sends the purchase date. Then activate the new version separately. [Salesforce Help on deployment order](https://help.salesforce.com/s/articleView?id=ai.agent_update_live_voice_agent.htm&language=en_US&type=5), [Salesforce Help on required inputs](https://help.salesforce.com/s/articleView?id=ai.agent_add_required_input_voice.htm&language=en_US&type=5)
+3. **Verify the switch and rehearse recovery.** After a few minutes, place a fresh call and check which version handled it in the session trace. Practise reactivating the previous agent version, redeploying the prior Apex class and reactivating the prior Flow version as separate operations. Require the purchase date only after all calls on older versions end and your rollback target can supply it.
+
+**Our read** is that the two-phone test should be a release requirement for shared action changes. A legacy lookup can still fail if the code it calls assumes a purchase date.
 
 ## Quick hits
 
-**Google splits live and recorded transcription.** On December 10, 2026, Google launched Gemini Transcribe Live 1 for streaming and Gemini Transcribe 1 for recordings up to eight hours. Both are available through the Gemini API. Before feeding transcripts into Salesforce cases, test exact serial-number matches on noisy sample calls. [Google’s announcement](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-transcribe-1/)
+**Google splits live and recorded transcription.** On 10 December 2026, Google launched Gemini Transcribe Live 1 for streaming and Gemini Transcribe 1 for recordings up to eight hours. Both are available through the Gemini API. Test serial-number accuracy on noisy calls before writing transcripts to Salesforce cases. [Google’s announcement](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-transcribe-1/), [Gemini credentials for Apex callouts](/blog/call-claude-openai-gemini-from-apex/)
 
-**Agentforce 360 heads to AWS Marketplace in Singapore.** On December 10, 2026, Salesforce announced that Singapore customers can buy Agentforce 360 and Data 360 there starting December 14, 2026. If your pilot is waiting on a purchase order, ask procurement to compare the Marketplace offer with your direct quote. [Salesforce’s announcement](https://www.salesforce.com/ap/news/press-releases/2026/12/10/salesforce-products-including-agentforce-now-available-in-aws-marketplace-in-singapore/)
+**Agentforce 360 heads to AWS Marketplace in Singapore.** On 10 December 2026, Salesforce announced that Singapore customers can buy Agentforce 360 and Data 360 there from 14 December 2026. Ask procurement to compare the Marketplace offer with your direct quote for the same pilot scope. [Salesforce’s announcement](https://www.salesforce.com/ap/news/press-releases/2026/12/10/salesforce-products-including-agentforce-now-available-in-aws-marketplace-in-singapore/), [Data 360 guide](/blog/salesforce-data-cloud-interview-questions-answers/)
 
 ## Sources
 
-- [Salesforce: 9 Ways to Deploy Agentforce Voice Changes Without Skipping a Beat](https://www.salesforce.com/blog/live-voice-agent-deploy-tips/), December 9, 2026
-- [Google: Accurate, robust transcription for real-world audio](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-transcribe-1/), December 10, 2026
-- [Salesforce: Salesforce Products, Including Agentforce, Now Available in AWS Marketplace in Singapore](https://www.salesforce.com/ap/news/press-releases/2026/12/10/salesforce-products-including-agentforce-now-available-in-aws-marketplace-in-singapore/), December 10, 2026
+- [Salesforce: 9 Ways to Deploy Agentforce Voice Changes Without Skipping a Beat](https://www.salesforce.com/blog/live-voice-agent-deploy-tips/), 9 December 2026
+- [Google: Accurate, robust transcription for real-world audio](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-transcribe-1/), 10 December 2026
+- [Salesforce: Salesforce Products, Including Agentforce, Now Available in AWS Marketplace in Singapore](https://www.salesforce.com/ap/news/press-releases/2026/12/10/salesforce-products-including-agentforce-now-available-in-aws-marketplace-in-singapore/), 10 December 2026
