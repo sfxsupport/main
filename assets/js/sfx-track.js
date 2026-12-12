@@ -56,7 +56,7 @@
       else if (/forge\.sfxsupport\.com/.test(h)) kind = 'forge';
       else if (/^\/chatbot\//.test(h)) kind = 'ask_krrish';
       else if (/^\/debug-log-analyzer\//.test(h)) kind = 'debug_analyzer';
-      else if (/^\/travel-manager\//.test(h)) kind = 'travel_manager';
+      else if (/^\/travel-manager\/|^https:\/\/(www\.)?safarsync\.com(\/|$)/.test(h)) kind = 'travel_manager';
       else if (/^\/services\//.test(h)) kind = 'services';
       else if (/^\/salesforce-training\//.test(h)) kind = 'training';
       else if (/wa\.me\/|^mailto:|^tel:|^\/contact\//.test(h)) kind = 'contact';

@@ -232,6 +232,7 @@ Use `sf-skills` or the Claude Code plugin when an AI assistant is helping you wr
 
 - [Call ChatGPT (OpenAI), Claude and Gemini from Salesforce Apex](/blog/call-claude-openai-gemini-from-apex/): when your own code, not an AI client, should call a model.
 - [Call the Claude API from Apex with Named Credentials](/blog/call-claude-api-from-apex/): the auth setup for direct API calls.
+- [Salesforce CI/CD & Deployment: Guide and Interview Q&A](/deployment-cicd/): deployment options compared (change sets, Salesforce CLI, unlocked packages), for moving work off the old server.
 
 ## Official sources
 {: #official-sources}

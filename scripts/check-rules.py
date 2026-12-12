@@ -173,6 +173,107 @@ def check_contact(issues):
             if not re.search(pat, text):
                 issues.append(("FAIL", path, 0, "R14-contact-buttons", f"service page is missing {what} (RULES 2.1, B-14)"))
 
+AEO_FROM = "2026-11-30"  # RULES section 7: posts dated on/after this carry the AEO structure
+AI_BOTS = ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "PerplexityBot", "Google-Extended"]
+
+def check_aeo(issues):
+    """R15 (RULES 7.1): robots.txt must not block AI crawlers (FAIL).
+    R16 (RULES 7.2): new posts need a 40-60 word `answer` (FAIL); sections must not lean on earlier ones (WARN)."""
+    rp = os.path.join(ROOT, "robots.txt")
+    if os.path.exists(rp):
+        groups, agents, rules = [], [], []
+        for raw in open(rp, errors="ignore").read().split("\n"):
+            line = raw.split("#")[0].strip()
+            if not line:
+                continue
+            k, _, v = line.partition(":")
+            k, v = k.strip().lower(), v.strip()
+            if k == "user-agent":
+                if rules:
+                    groups.append((agents, rules)); agents, rules = [], []
+                agents.append(v)
+            elif k in ("allow", "disallow"):
+                rules.append((k, v))
+        groups.append((agents, rules))
+        for bot in AI_BOTS:
+            # the group that names the bot wins over the `*` group (robots.txt rule)
+            named = [r for a, r in groups if any(x.lower() == bot.lower() for x in a)]
+            star = [r for a, r in groups if "*" in a]
+            rls = (named or star or [[]])[0]
+            allows_all = ("allow", "/") in rls
+            blocked = any(k == "disallow" and v and "/blog/".startswith(v.split("*")[0].rstrip("$")) for k, v in rls)
+            if blocked and not allows_all:
+                issues.append(("FAIL", "robots.txt", 0, "R15-ai-crawlers", f"{bot} is blocked from the site or /blog/; AI engines cannot read or cite us (RULES 7.1)"))
+    pdir = os.path.join(ROOT, "_posts")
+    if not os.path.isdir(pdir):
+        return
+    if os.path.join(ROOT, "scripts") not in sys.path:
+        sys.path.insert(0, os.path.join(ROOT, "scripts"))
+    # R17 (RULES 7.15): publish at a steady pace; a burst of posts on one day reads as a spike
+    per = {}
+    for f in os.listdir(pdir):
+        if f.endswith(".md") and f[:10] >= AEO_FROM:
+            per[f[:10]] = per.get(f[:10], 0) + 1
+    for d, n in sorted(per.items()):
+        if n > 5:
+            issues.append(("FAIL", "_posts", 0, "R17-cadence", f"{n} posts dated {d}; keep a steady pace, at most 5 a day (RULES 7.15)"))
+        elif n > 3:
+            issues.append(("WARN", "_posts", 0, "R17-cadence", f"{n} posts dated {d}; more than 3 a day reads as a spike (RULES 7.15)"))
+    try:
+        sys.path.insert(0, os.path.join(ROOT, "scripts"))
+        import aeo_audit
+        known = aeo_audit.site_paths()
+    except Exception:
+        known = None
+    for f in sorted(os.listdir(pdir)):
+        if not f.endswith(".md") or f[:10] < AEO_FROM:
+            continue
+        path = "_posts/" + f
+        fm, body = front_matter(open(os.path.join(pdir, f), errors="ignore").read())
+        if re.search(r"^sfx_news:\s*true", fm, re.M):
+            continue
+        m = re.search(r'^answer:\s*(?:"(.*?)"|(.+))\s*$', fm, re.M)
+        words = len((m.group(1) or m.group(2) or "").split()) if m else 0
+        if not 40 <= words <= 60:
+            issues.append(("FAIL", path, 0, "R16-aeo-answer", f"`answer` front matter must be 40 to 60 words and stand alone (has {words}); RULES 7.2"))
+        if not re.search(r"^last_modified_at:", fm, re.M):
+            issues.append(("FAIL", path, 0, "R16-aeo-answer", "last_modified_at is missing (freshness signal, RULES 7.5)"))
+        # deterministic content audit (scripts/aeo_audit.py): intent structure, answer-first, official sources, working links, claims
+        try:
+            import aeo_audit
+            for fd in aeo_audit.audit(os.path.join(pdir, f), known)["findings"]:
+                issues.append((fd["level"], path, 0, "A-" + fd["rule"], fd["message"]))
+        except Exception as e:  # a broken audit must never hide behind a pass
+            issues.append(("FAIL", path, 0, "A-audit-crashed", f"aeo_audit.py failed: {e}"))
+
+
+def check_claims(issues):
+    """R18 (RULES 7.13, 7.16): a number the homepage claims must match what the site really has.
+    index.html is not processed by Jekyll, so the count is written by hand and checked here."""
+    try:
+        home = open(os.path.join(ROOT, "index.html"), errors="ignore").read()
+        data = open(os.path.join(ROOT, "_data", "interview_questions.yml"), errors="ignore").read()
+    except OSError:
+        return
+    have = len(re.findall(r"(?m)^- id:", data))
+    m = re.search(r"(\d+)(\+?)\s+curated questions", home)
+    if m and have:
+        claim = int(m.group(1))
+        if claim > have or (not m.group(2) and claim != have):
+            issues.append(("FAIL", "index.html", 0, "R18-claim", f"homepage says {m.group(1)}{m.group(2)} curated questions but the interview page has {have} (RULES 7.13, 7.16)"))
+
+
+def check_sitemap(issues):
+    """R19 (RULES 7.17): the pages that bring clients must be in sitemap.xml, or Google is never told about them."""
+    try:
+        sm = open(os.path.join(ROOT, "sitemap.xml"), errors="ignore").read()
+    except OSError:
+        return
+    for path in ("/services/", "/salesforce-ai-company-jaipur/", "/salesforce-interview-questions/", "/agentforce-pricing-calculator/", "/salesforce-training/"):
+        if (os.path.isdir(os.path.join(ROOT, path.strip("/"))) or os.path.exists(os.path.join(ROOT, path.strip("/") + ".html"))) and f"https://sfxsupport.com{path}</loc>" not in sm:
+            issues.append(("FAIL", "sitemap.xml", 0, "R19-sitemap", f"{path} is not in sitemap.xml; search engines are not told about it (RULES 7.17)"))
+
+
 def main():
     a = sys.argv[1:]
     issues = []
@@ -195,6 +296,9 @@ def main():
         print(__doc__); return 2
     check_topics(issues)
     check_contact(issues)
+    check_aeo(issues)
+    check_claims(issues)
+    check_sitemap(issues)
     fails = [x for x in issues if x[0] == "FAIL"]
     for lvl, path, line, rid, msg in sorted(issues, key=lambda x: (x[0] != "FAIL", x[1], x[2])):
         print(f"{lvl} {path}:{line} [{rid}] {msg}")

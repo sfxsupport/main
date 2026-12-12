@@ -129,3 +129,52 @@ Now:
 **G-02 · 28 Nov 2026 · The 27 Nov AI Weekly keeps its 7 items.** It went live before the 8 to 12 item rule existed; the rule applies to new issues.
 
 **G-03 · 28 Nov 2026 · Campaign and services pages are always dark.** Both layouts load `sfx-dark.css` last, so their text colours live there; `campaign.css` keeps the light defaults.
+
+## AEO
+
+**A-01 · 30 Nov 2026 · AEO rules (RULES section 7).**
+The founder shared the Ahrefs AEO course ("jo ek ek point bola hai, usse apne model, pipelines aur checks mein update karo"). Done:
+- `docs/RULES.md` section 7 (7.1 to 7.12);
+- `scripts/check-rules.py`: R16 (new posts: `answer` 40 to 60 words, `last_modified_at`), R15 (robots.txt must not block AI crawlers), A-S4 (section leans on an earlier one);
+- `REVIEW.md` AEO block and `prompt-fix.md` writing rules;
+- `visibility/track.py` now also lists the pages AI cites instead of us (mention targets) and share of answers.
+Human-only for now: Cloudflare AI-bot setting, GA4 AI channel group, "How did you hear about us" in forms, hallucinated-URL 404s (need analytics access).
+
+**A-02 · 30 Nov 2026 · Checks are code first, AI second; no fake tools.**
+"Kuch checks to automated hone chahiye... blog ka intent bata paye... apn kabhi koi tool fake nahi batayenge."
+- `scripts/aeo_audit.py` (deterministic, no AI): classifies a post's intent and checks the structure it needs, answer-first openers, official sources, internal links that exist, tested claims, placeholders, staleness. `check-rules.py` runs it on posts dated 30 Nov 2026 or later; FAILs block.
+- RULES 7.13 (no fake tools) and 7.14 (code audits before AI).
+- 7.1 corrected: the site is on GitHub Pages and Cloudflare is DNS only, so Cloudflare's AI-bot robots feature does not apply.
+- `topic-research.py` now asks for business value, difficulty, AI-answerable and format per topic, and sorts down topics an AI already fully answers (RULES 7.8).
+
+### A-03 (2 Dec 2026): on-page basics and steady pace, from a second SEO video
+- Took from the video only what a check can enforce: meta description, title length, one H1, internal links, and a steady posting pace (RULES 7.15, check-rules R17, aeo_audit O1-O4).
+- Left out: SEMrush-style keyword filters (we have no paid keyword data; topic research keeps its own filter), humour in every post (wrong for technical readers), mass city pages, and the claim that AI SEO is the same as SEO (AI citation data says brand mentions and freshness matter separately, see A-01).
+- Lighthouse is not installed here, so there is no Lighthouse check. The site is static on GitHub Pages; that part of the video is already true for us.
+
+### A-04 (2 Dec 2026): a pasted third-party SEO report, checked against the live site
+- Confirmed and fixed: homepage claimed "80+ curated questions", the interview page has 48 (index.html now says 48, R18 keeps it honest).
+- Confirmed, not changed (they are strategy calls for the founder): the homepage H1 is a slogan; the homepage og:title was 86 characters against a 59-character title (shortened to match on 3 Dec 2026); the same FinalLogo OG image is used on most pages; `/services/` sprints are sections with anchors, not their own URLs; homepage meta keywords are ignored by Google.
+- Wrong or already done in the report: robots.txt and sitemap.xml work (71 URLs, AI bots allowed); Organization schema with sameAs exists; the interview, apex-triggers, services and training pages already have FAQPage, TechArticle, BreadcrumbList, ProfessionalService or Course schema.
+- Left alone on purpose: Travel Manager stays on this domain (founder decision, see project notes).
+
+### A-05 (2 Dec 2026): Google's own guidance on AI features and on city pages, read from the source
+- Sources read: Google Search Central "Optimizing for generative AI features" and "Spam policies" (doorway abuse, scaled content abuse).
+- Google says AEO and GEO are SEO, not a separate trick. Its long-term factor is non-commodity content (first-hand, expert, tested). It says llms.txt, special markup, "chunking" and rewriting for AI do not help Google Search, and that manufactured mentions are not useful.
+- What stays: 7.2 and 7.3 (answer first, sections that stand alone) stay as readability rules and for other AI engines, not as a claimed Google ranking factor. `llms.txt` stays (it neither helps nor hurts Search). 7.9 means real answers where people already ask, never manufactured mentions.
+- City and service pages: Google names region or city pages that funnel to one place and "substantially similar pages" as doorway abuse, and many generated pages as scaled content abuse. So: one page per city or industry only when it has content that is true for that city or industry (real local facts, examples, prices, questions), a browsable hierarchy (services hub linking down), no extra domains or subdomains per city, and no more pages than we can make genuinely different. The Jaipur page is a real local page and stays.
+- Found while checking: the Jaipur page was missing from sitemap.xml and not linked from the homepage. Fixed (RULES 7.17, check-rules R19, footer links).
+
+
+### A-06 (4 Dec 2026): two posts held back from the push, to be restructured
+- The reader review failed `/blog/salesforce-integration-retries-idempotency/` (source file `2026-10-28-salesforce-integration-timeout-duplicate-records.md`) and `/blog/salesforce-too-many-soql-queries-101/` because they were in the diff, only for one added related link each. Both have a real structure problem under rule 4.4 and D-09: the working code comes about 1,000 words after the answer, and the SOQL post has no short-answer box.
+- Decision: those two files go back to their live text for this push, so the rest ships. The related links to `/governor-limits/` and `/integration-patterns/` come back with the restructure.
+- To do (draft with Gemini and ChatGPT per the 30% rule): move the code up right after the causes, add the 40 to 60 word short answer, cut about 25% of the words, split sentences over 25 words, fix the mobile error code block, and check or delete the scheduled-Apex claim against the official limits page.
+
+
+### A-07 (8 Dec 2026): Travel Manager moves to safarsync.com (founder decision, supersedes the A-04 line "Travel Manager stays on this domain")
+- Founder decision, confirmed in chat on 8 Dec 2026: Travel Manager is now its own business at `safarsync.com` (domain bought, site live since 4 Dec). The old pages under `sfxsupport.com/travel-manager/` redirect there.
+- Done: 16 old pages are minimal redirect pages (RULES 5.2: `layout: null`, `sitemap: false`, canonical + meta refresh + JS replace; `#demo` goes to `/book-demo/`). They and the stale `travel-manager/sitemap.xml` are out of the sitemap. Site links to Travel Manager (header, home, about, services, training, campaign layout) point at `https://safarsync.com/`; the GA4 `cta_click` event with target `travel_manager` still fires for those links (`assets/js/sfx-track.js`).
+- Why: the same pages on two domains were duplicate content, and the older domain was the one Google trusted.
+- Not changed: the app host `travel-manager.sfxsupport.com` (rebrand is a separate step), the layout `_layouts/travel-product.html` (no page uses it now), and any wording that still says "SFX Travel Manager".
+- Stays on sfxsupport.com on purpose: `travel-manager/privacy.html`, the privacy policy page for the phone app (its URL goes into the Play Store listing, so it must not redirect). `travel-manager/sitemap.xml` now lists only that page.
