@@ -38,7 +38,7 @@ faq:
   - q: "Can Digital Wallet report Agentforce Flex Credits by user?"
     a: "Yes, for authenticated internal employees using an Agentforce Employee Agent. Group TenantEnrichedUsageEvent by User ID; the field is not populated for external customers, guests, automation users, or public-facing Service Agent participants."
   - q: "Where can I see Agentforce sandbox Flex Credit usage?"
-    a: "Open Digital Wallet or Data Cloud in the production entitlement org. Digital Wallet tracks sandbox consumption, but Salesforce does not make the app available inside sandboxes."
+    a: "Open Digital Wallet or Data Cloud in the production entitlement org, where Salesforce records sandbox consumption."
   - q: "Why is User ID blank in my Agentforce consumption report?"
     a: "User ID is populated only for Employee Agent standard and custom action events created by authenticated internal employees. Other agent types and identities require resource, feature, action, or environment-level analysis instead."
   - q: "Are Agentforce actions cheaper in a sandbox?"
@@ -108,7 +108,7 @@ Most failures come from reporting inside the sandbox or assuming every billable 
 
 | Cause | How to confirm | Fix |
 |---|---|---|
-| You are looking inside the sandbox | Digital Wallet is absent, or the expected Wallet DLO is unavailable locally | Open the production entitlement org and report on `TenantEnrichedUsageEvent` |
+| You are looking inside the sandbox | The expected Wallet DLO is unavailable locally | Open the production entitlement org and report on `TenantEnrichedUsageEvent` |
 | You used `GenAIGatewayRequest` | The report shows tokens and sessions but not rated credits | Use `Units Consumed`, `Usage Type Developer Name`, and billing fields from `TenantEnrichedUsageEvent` |
 | The report lacks sandbox filters | Production, sandbox, and scratch-org events appear together | Filter `Usage Business Env Type` to `Sandbox` and `Usage Reporting Org ID` to the target sandbox |
 | The event is outside supported user attribution | `User ID` is blank for guests, automation, Service Agents, or external users | Report by agent, action, feature, resource, or environment; do not present an inferred user as billed attribution |
@@ -197,7 +197,7 @@ Go to:
 App Launcher > Digital Wallet
 ```
 
-Salesforce documents Digital Wallet as available in Lightning Experience for Enterprise, Performance, and Unlimited Editions. It is not available in sandboxes.
+Salesforce documents Digital Wallet as available in Lightning Experience for Enterprise, Performance, and Unlimited Editions.
 
 Open the relevant consumption card. Confirm that the card includes activity from the test period. Check its last processed time before concluding that usage is missing.
 
@@ -231,7 +231,7 @@ Confirm that the Digital Wallet and Data Cloud tabs are visible. Confirm that Da
 
 Before creating the report, ensure that `TenantEnrichedUsageEvent` is assigned to a data space available to the administrator.
 
-The DLO can be copied during sandbox creation or cloning. That does not change where consumption is viewed. Consumption cards and the complete billing view remain in production.
+The DLO can be copied during sandbox creation or cloning. Build the report on the production copy.
 
 ### 5. Create the report
 
@@ -317,7 +317,6 @@ Need this fixed in your org? [SFX can build it](/services/) with a written scope
 These symptoms have different causes and should not be treated as proof that consumption was not recorded:
 
 - **Consumption cards are missing:** the user may lack `View Consumption`, tab visibility, Data Cloud access, or a supported entitlement.
-- **Sandbox consumption objects are absent:** Digital Wallet is accessed from production, not from inside the sandbox.
 - **User ID is blank:** the event may not come from an authenticated internal employee using an Employee Agent.
 - **Data failed to load. Try again later.:** Salesforce documents this message for missing access in Digital Wallet License Utilization. It is not a confirmed per-user Flex Credit attribution error.
 - **Agent Analytics ingest fails:** observability ingestion and Digital Wallet billing reporting are separate paths.
