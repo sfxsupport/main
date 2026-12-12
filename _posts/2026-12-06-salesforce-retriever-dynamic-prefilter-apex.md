@@ -12,7 +12,8 @@ title: "Bind Apex Values to a Salesforce Retriever Filter"
 seo_title: "Retriever Dynamic Pre-Filter: Bind Apex Values"
 description: "Fix a Salesforce custom retriever dynamic filter Apex failure by running Apex as an action, then binding its output through the pre-filter picker."
 date: 2026-12-06 06:58:00 +0530
-last_modified_at: 2026-12-06 06:58:00 +0530
+last_modified_at: 2026-12-13 10:00:00 +0530
+tested_on: "khemjiorgs (SFX test org, Salesforce Developer Edition), 13 Dec 2026: KnowledgeLanguageProvider and its test deployed at API 60.0, 2/2 Apex tests passed, 100% class coverage. Prompt Builder binding not run: the test org has no Data Cloud retriever."
 permalink: /blog/salesforce-retriever-dynamic-prefilter-apex/
 primary_category: "Salesforce Troubleshooting"
 series: "Data Cloud RAG"
@@ -32,7 +33,7 @@ author_url: "https://www.linkedin.com/in/abhay-nama-0739793a7/"
 image: /assets/images/blog/salesforce-retriever-dynamic-prefilter-apex.jpg
 image_alt: "SFX Salesforce Troubleshooting banner showing the error: A custom Knowledge retriever does not resolve an Apex-calculated value in its dynamic pre-filter."
 proficiency: "Intermediate"
-answer: "A retriever pre-filter placeholder does not execute an Apex expression. Add the invocable Apex method as an earlier Prompt Builder action, then select its text output from the pre-filter resource picker. Also confirm that the retriever is active, its condition is Dynamic, and the returned language code matches the indexed Knowledge value."
+answer: "A retriever pre-filter does not execute Apex. In a custom prompt template, add the invocable Apex method as an earlier action, then select its output from the pre-filter resource picker. Keep the retriever active and Dynamic. With a Data Library and the standard Answer Questions with Knowledge template, only static pre-filters work."
 faq:
   - q: "Can a Salesforce retriever pre-filter call Apex directly?"
     a: "Do not type an Apex expression directly into the pre-filter. Add Apex as a Prompt Builder action, then select the action output from the pre-filter resource picker."
@@ -89,6 +90,13 @@ The reported configuration used this value in the pre-filter:
 That expression treats an Apex resource name as the filter value. A dynamic retriever placeholder accepts a runtime value, but it does not call Apex by itself.
 
 Salesforce's supported pre-filter process is to click the Pre-filter field and choose a source through the resource picker. Apex can supply that source when it is configured as an earlier action. Prompt Builder then passes the action output into the retriever action.
+
+Check which setup you have before you change anything. Salesforce says: "Dynamic pre-filters aren't supported when using a data library with the Answer Questions with Knowledge prompt template. Only static pre-filters are supported." ([Use a Custom Retriever](https://help.salesforce.com/s/articleView?id=ai.data_library_custom_retriever.htm&language=en_US&type=5), checked 13 Dec 2026.)
+
+| Your setup | Dynamic pre-filter from Apex? | What to do |
+|---|---|---|
+| Agentforce Data Library + standard **Answer Questions with Knowledge** template | Not supported | Use a static pre-filter, or move to a custom prompt template with a custom retriever |
+| Custom prompt template + custom Einstein Search retriever | Supported through an earlier action | Follow the fix below |
 
 The provider identifier after `EinsteinSearch:` is generated for the org. Do not copy the identifier from another org or article.
 
@@ -147,6 +155,11 @@ Create `KnowledgeLanguageProvider.cls`:
 ```apex
 public with sharing class KnowledgeLanguageProvider {
     public class Request {
+        @InvocableVariable(
+            label='Question'
+            description='Optional. The question being answered; not used to pick the language.'
+        )
+        public String question;
     }
 
     public class Response {
@@ -162,8 +175,9 @@ public with sharing class KnowledgeLanguageProvider {
         description='Returns the running user language for a retriever filter'
     )
     public static List<Response> getLanguage(List<Request> requests) {
+        List<Response> results = new List<Response>();
         if (requests == null || requests.isEmpty()) {
-            throw new IllegalArgumentException('One request is required.');
+            return results;
         }
 
         User runningUser = [
@@ -172,14 +186,19 @@ public with sharing class KnowledgeLanguageProvider {
             WHERE Id = :UserInfo.getUserId()
         ];
 
-        Response result = new Response();
-        result.Prompt = runningUser.LanguageLocaleKey;
-        return new List<Response>{ result };
+        for (Request req : requests) {
+            Response result = new Response();
+            result.Prompt = runningUser.LanguageLocaleKey;
+            results.add(result);
+        }
+        return results;
     }
 }
 ```
 
 Current Salesforce documentation says an Apex prompt resource must accept `List<Request>` and return `List<Response>`. The response contains one string member named `Prompt`. Salesforce also says `capabilityType` is no longer required.
+
+The `Request` class needs at least one `@InvocableVariable`. An empty inner class does not compile as an invocable parameter: Apex rejects it with "InvocableMethod methods do not support parameter type". The method also returns one response per request, as invocable methods must.
 
 If your Knowledge index stores a custom language field, replace `LanguageLocaleKey` with the source used by that index. Do not convert `en_US` to `en-US` unless the indexed field actually contains `en-US`.
 
@@ -198,27 +217,36 @@ private class KnowledgeLanguageProviderTest {
             WHERE Id = :UserInfo.getUserId()
         ];
 
-        KnowledgeLanguageProvider.Request request =
-            new KnowledgeLanguageProvider.Request();
-
         Test.startTest();
         List<KnowledgeLanguageProvider.Response> results =
             KnowledgeLanguageProvider.getLanguage(
-                new List<KnowledgeLanguageProvider.Request>{ request }
+                new List<KnowledgeLanguageProvider.Request>{
+                    new KnowledgeLanguageProvider.Request(),
+                    new KnowledgeLanguageProvider.Request()
+                }
             );
         Test.stopTest();
 
-        System.assertEquals(1, results.size());
-        System.assertNotEquals(null, results[0].Prompt);
+        System.assertEquals(2, results.size(), 'One response per request');
+        for (KnowledgeLanguageProvider.Response r : results) {
+            System.assertEquals(storedUser.LanguageLocaleKey, r.Prompt);
+        }
+    }
+
+    @IsTest
+    static void returnsEmptyListForNoRequests() {
+        System.assertEquals(0, KnowledgeLanguageProvider.getLanguage(null).size());
         System.assertEquals(
-            storedUser.LanguageLocaleKey,
-            results[0].Prompt
+            0,
+            KnowledgeLanguageProvider.getLanguage(
+                new List<KnowledgeLanguageProvider.Request>()
+            ).size()
         );
     }
 }
 ```
 
-The language assertion reads the expected value from the database. It therefore remains valid if org automation changes the user's language.
+The language assertion reads the expected value from the database. It therefore remains valid if org automation changes the user's language. The second test covers a null or empty request list.
 
 ### Bind the output in Prompt Builder
 
@@ -343,7 +371,7 @@ The following Salesforce documentation was reviewed on December 6, 2026:
 ## What is included in the solution kit?
 {: #solution-kit}
 
-The deployable solution contains the Apex provider, its test, and their metadata files:
+The solution contains the Apex provider, its test, and their metadata files. We deployed them to our Developer Edition test org on 13 Dec 2026 and both tests passed. The Prompt Builder binding itself needs an org with Data Cloud and a retriever, which that test org does not have.
 
 ```text
 force-app/main/default/classes/
