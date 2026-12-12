@@ -31,7 +31,7 @@ og_type: article
 author_name: "Abhay Nama"
 author_url: "https://www.linkedin.com/in/abhay-nama-0739793a7/"
 image: /assets/images/blog/agentforce-sandbox-flex-credit-usage-per-user.jpg
-image_alt: "SFX Salesforce Troubleshooting banner showing the error: An administrator cannot identify billable Agentforce Flex Credit consumption by user in a sandbox."
+image_alt: "SFX Salesforce Troubleshooting banner for the problem: an administrator cannot see billable Agentforce Flex Credit consumption by user in a sandbox."
 proficiency: "Intermediate"
 answer: "Sandbox Agentforce Flex Credit usage is not reported from the sandbox itself. Open Data Cloud in the production entitlement org, report on TenantEnrichedUsageEvent, filter Usage Business Env Type to Sandbox and the reporting org ID, then group by User ID. User attribution works only for authenticated Employee Agent standard and custom action events."
 faq:
@@ -68,9 +68,7 @@ toc:
     label: "Solution kit"
 ---
 
-```text
-An administrator cannot identify billable Agentforce Flex Credit consumption by user in a sandbox.
-```
+There is no Salesforce error message here. The problem is that an administrator cannot see billable Agentforce Flex Credit consumption by user in a sandbox.
 
 This problem appears while an administrator evaluates Agentforce Coworker or another Employee Agent in a sandbox and tries to forecast the cost of a wider rollout.
 
@@ -108,7 +106,7 @@ Most failures come from reporting inside the sandbox or assuming every billable 
 
 | Cause | How to confirm | Fix |
 |---|---|---|
-| You are looking inside the sandbox | The expected Wallet DLO is unavailable locally | Open the production entitlement org and report on `TenantEnrichedUsageEvent` |
+| You are looking inside the sandbox | Data Cloud in the sandbox shows no current usage events for it (a copy of the DLO made at sandbox creation does not keep updating) | Open the production entitlement org and report on `TenantEnrichedUsageEvent` |
 | You used `GenAIGatewayRequest` | The report shows tokens and sessions but not rated credits | Use `Units Consumed`, `Usage Type Developer Name`, and billing fields from `TenantEnrichedUsageEvent` |
 | The report lacks sandbox filters | Production, sandbox, and scratch-org events appear together | Filter `Usage Business Env Type` to `Sandbox` and `Usage Reporting Org ID` to the target sandbox |
 | The event is outside supported user attribution | `User ID` is blank for guests, automation, Service Agents, or external users | Report by agent, action, feature, resource, or environment; do not present an inferred user as billed attribution |
@@ -117,7 +115,7 @@ Most failures come from reporting inside the sandbox or assuming every billable 
 | The test path is unmetered | Testing API or Testing Center in Agentforce Studio produced no Flex Credit event | Use the lack of Flex Credit consumption as expected behaviour; Data 360 queries may still consume Data 360 credits |
 | Licensing changes the billing result | An eligible user has an unmetered entitlement, or a sandbox permission set is missing | Verify the user’s licence and permission-set assignment; run sandbox licence sync when required |
 
-Salesforce updates Digital Wallet consumption multiple times per day, but processing can take longer. If Digital Wallet and the invoice disagree, Salesforce says the monthly statement is the definitive consumption record.
+Salesforce updates Digital Wallet consumption multiple times per day, but processing can take longer. If the Monthly Account Summary and the invoice disagree, Salesforce says the invoice prevails.
 
 ## What is the working Agentforce sandbox Flex Credit report?
 {: #working-report}
@@ -155,6 +153,8 @@ Filters:
     Agentforce_StandardAction
     OR Agentforce_CustomAction
   User ID != blank
+  Is Billable != False
+  Event Time = your reporting period
 
 Group rows:
   User ID
@@ -203,13 +203,13 @@ Open the relevant consumption card. Confirm that the card includes activity from
 
 ### 2. Confirm the sandbox org ID
 
-In the sandbox, go to:
+In the sandbox, open the Developer Console Query Editor, or use the Salesforce CLI, and run:
 
-```text
-Setup > Company Settings > Company Information
+```sql
+SELECT Id FROM Organization
 ```
 
-Copy the 18-character Salesforce.com Organization ID. Use this value for the production report’s `Usage Reporting Org ID` filter.
+The query returns the 18-character Organization ID. The Company Information page in Setup shows only the 15-character ID. Use the 18-character value for the production report’s `Usage Reporting Org ID` filter.
 
 Do not filter with the production entitlement org ID. `Entitlement Org ID` identifies the org holding the credits. `Usage Reporting Org ID` identifies the org that triggered the billed usage.
 
@@ -249,6 +249,8 @@ Add these filters:
 2. `Usage Reporting Org ID` equals the target sandbox ID.
 3. `Usage Type Developer Name` equals `Agentforce_StandardAction` or `Agentforce_CustomAction`.
 4. `User ID` is not blank.
+5. `Is Billable` not equal to `False`. This keeps `true` and blank rows, which Salesforce counts as billable. Check that blank rows still appear before you rely on the total.
+6. `Event Time` within your test period.
 
 Group rows by `User ID`. Add `Usage Type Developer Name`, `Resource ID or API Name`, and `Units Consumed`. Summarise `Units Consumed` by sum.
 
@@ -256,7 +258,7 @@ Run and save the report.
 
 ### 6. Investigate blank users separately
 
-Remove only the `User ID is not blank` filter. Compare the attributed total with the full sandbox total.
+Remove only the `User ID is not blank` filter and keep the others. Compare the attributed total with this total for the same sandbox, period, and action types.
 
 If the difference contains Service Agent, guest, external-user, or automation activity, Salesforce does not provide supported user attribution for those events. Report the unattributed amount separately.
 
@@ -356,10 +358,13 @@ Apply these configuration steps:
 
 4. Filter:
    Usage Business Env Type = Sandbox
-   Usage Reporting Org ID = <target sandbox org ID>
+   Usage Reporting Org ID = <18-character sandbox org ID from
+     SELECT Id FROM Organization>
    Usage Type Developer Name =
      Agentforce_StandardAction OR Agentforce_CustomAction
    User ID != blank
+   Is Billable != False   (keeps true and blank rows)
+   Event Time = your test period
 
 5. Group:
    User ID
@@ -368,7 +373,8 @@ Apply these configuration steps:
    Sum of Units Consumed
 
 7. Save and compare:
-   Reconcile the report with Digital Wallet and the monthly statement.
+   Reconcile the report with Digital Wallet. If the Monthly Account
+   Summary and the invoice disagree, the invoice prevails.
 ```
 
 No `sf project deploy start` command is needed. No `sf apex run test` command is needed.
