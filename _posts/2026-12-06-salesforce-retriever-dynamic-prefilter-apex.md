@@ -91,7 +91,7 @@ That expression treats an Apex resource name as the filter value. A dynamic retr
 
 Salesforce's supported pre-filter process is to click the Pre-filter field and choose a source through the resource picker. Apex can supply that source when it is configured as an earlier action. Prompt Builder then passes the action output into the retriever action.
 
-Check which setup you have before you change anything. Salesforce says: "Dynamic pre-filters aren't supported when using a data library with the Answer Questions with Knowledge prompt template. Only static pre-filters are supported." ([Use a Custom Retriever](https://help.salesforce.com/s/articleView?id=ai.data_library_custom_retriever.htm&language=en_US&type=5), checked 13 Dec 2026.)
+Check which setup you have before you change anything. With an Agentforce Data Library and the standard Answer Questions with Knowledge prompt template, Salesforce says "Only static pre-filters are supported" ([Use a Custom Retriever](https://help.salesforce.com/s/articleView?id=ai.data_library_custom_retriever.htm&language=en_US&type=5), checked 13 Dec 2026.)
 
 | Your setup | Dynamic pre-filter from Apex? | What to do |
 |---|---|---|
@@ -251,7 +251,7 @@ The language assertion reads the expected value from the database. It therefore 
 ### Bind the output in Prompt Builder
 
 1. Go to **Setup → Prompt Builder**.
-2. Open the Knowledge prompt template and create an editable version.
+2. Open your custom prompt template, not the standard Answer Questions with Knowledge template, and create an editable version.
 3. Add an Apex action before the retriever. Use **Insert Resource → Apex → Configure Apex** and select **Get Knowledge Language**.
 4. Add or select the custom retriever action.
 5. Under **Template Settings → Search Parameters**, click the Pre-filter field.
@@ -270,7 +270,7 @@ If the template does not expose the Apex output in its pre-filter picker, Salesf
 
 Start with a known literal value in the retriever playground. This separates retriever and index problems from Prompt Builder action binding problems.
 
-1. Open **Setup → AI Models**. Salesforce previously called this area Einstein Studio.
+1. Open **App Launcher → Data Cloud**, then the **AI Models** tab and its **Retrievers** tab. Salesforce previously called this area Einstein Studio.
 2. Open the individual retriever used by the prompt template.
 3. Confirm that its search index exists and is active.
 4. Confirm that the language condition has **Dynamic** selected.
@@ -310,7 +310,7 @@ In an enabled test org:
 3. Create an individual retriever with `Language Equal To {!$KnowledgeLanguage}`.
 4. Enable **Dynamic** for that condition.
 5. Activate the retriever.
-6. Add it to a draft Knowledge prompt template.
+6. Add it to a draft custom prompt template.
 7. Enter an Apex expression manually in the Pre-filter field, if the editor permits it, and preview to observe the resolution failure.
 8. Remove that value.
 9. Add `KnowledgeLanguageProvider` as an earlier action.
@@ -368,17 +368,17 @@ The following Salesforce documentation was reviewed on December 6, 2026:
 - [Agent Unable to Retrieve Expected Knowledge Responses](https://help.salesforce.com/s/articleView?id=005317459&language=en_US&type=1)
 - [Prompt Builder Limitations](https://help.salesforce.com/s/articleView?id=ai.prompt_builder_limitations.htm&language=en_US&type=5)
 
-## What is included in the solution kit?
+## Solution kit: what is included?
 {: #solution-kit}
 
-The solution contains the Apex provider, its test, and their metadata files. We deployed them to our Developer Edition test org on 13 Dec 2026 and both tests passed. The Prompt Builder binding itself needs an org with Data Cloud and a retriever, which that test org does not have.
+The solution contains the project file, the Apex provider, its test, and their metadata files. The same files are in our public repository as a ready SFDX project: [salesforce-solutions/solutions/salesforce-retriever-dynamic-prefilter-apex](https://github.com/krrishjoshi/salesforce-solutions/tree/main/solutions/salesforce-retriever-dynamic-prefilter-apex). We deployed them to our Developer Edition test org on 13 Dec 2026 and both tests passed. The Prompt Builder binding itself needs an org with Data Cloud and a retriever, which that test org does not have.
 
 ```text
-force-app/main/default/classes/
-├── KnowledgeLanguageProvider.cls
-├── KnowledgeLanguageProvider.cls-meta.xml
-├── KnowledgeLanguageProviderTest.cls
-└── KnowledgeLanguageProviderTest.cls-meta.xml
+sfdx-project.json
+force-app/main/default/classes/KnowledgeLanguageProvider.cls
+force-app/main/default/classes/KnowledgeLanguageProvider.cls-meta.xml
+force-app/main/default/classes/KnowledgeLanguageProviderTest.cls
+force-app/main/default/classes/KnowledgeLanguageProviderTest.cls-meta.xml
 ```
 
 Use this metadata content for both `.cls-meta.xml` files:
@@ -391,7 +391,16 @@ Use this metadata content for both `.cls-meta.xml` files:
 </ApexClass>
 ```
 
-Deploy the classes:
+Create `sfdx-project.json` in the project folder. The CLI deploy command only runs inside a project:
+
+```json
+{
+  "packageDirectories": [{ "path": "force-app", "default": true }],
+  "sourceApiVersion": "60.0"
+}
+```
+
+From that folder, deploy the classes:
 
 ```bash
 sf project deploy start \
