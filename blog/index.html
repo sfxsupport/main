@@ -106,13 +106,14 @@ document.addEventListener('DOMContentLoaded', function () {
   const search = document.getElementById('blog-search');
   const empty = document.getElementById('blog-empty');
   const count = document.getElementById('blog-result-count');
+  const alias = { 'salesforce-ai': 'ai', 'agentforce': 'ai', 'data-cloud': 'ai', 'data-360': 'ai', 'devops': 'deployment', 'triggers': 'apex' };
   let category = new URLSearchParams(window.location.search).get('category') || 'all';
+  category = alias[category] || category;
 
   function applyFilters() {
     const term = (search.value || '').trim().toLowerCase();
     let visible = 0;
     posts.forEach(function (post) {
-      const alias = { 'salesforce-ai': 'ai', 'agentforce': 'ai', 'data-cloud': 'ai', 'data-360': 'ai', 'devops': 'deployment', 'triggers': 'apex' };
       const categories = (post.dataset.categories || '').split(/\s+/).map(function (c) { return alias[c] || c; });
       const categoryMatch = category === 'all' || categories.includes(category);
       const searchMatch = !term || (post.dataset.search || '').includes(term);
