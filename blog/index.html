@@ -10,14 +10,14 @@ extra_css:
 ---
 
 {% assign blog_posts = site.posts | where: "sfx_blog", true %}
-{% assign featured_post = blog_posts | where: "featured", true | first %}
+{% assign featured_post = blog_posts | first %}
 
 <div class="blog-shell">
   <header class="blog-hero reveal-up">
     <div class="blog-hero-inner">
       <div class="blog-eyebrow">SFX Support Knowledge Center</div>
-      <h1>Practical Salesforce guidance,<br><strong>clearly explained.</strong></h1>
-      <p>Readable, scenario-based guidance for interviews and real projects across Admin, Security, Flow, Apex, Deployment, Integration, and Salesforce AI.</p>
+      <h1>Salesforce + AI guides: <br><strong>errors, Apex and interviews.</strong></h1>
+      <p>Agentforce and Apex error fixes, Claude and OpenAI API setups, and interview questions. {{ blog_posts.size }} articles, newest {{ blog_posts.first.date | date: "%-d %b %Y" }}.</p>
     </div>
   </header>
 
