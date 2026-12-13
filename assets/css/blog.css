@@ -294,6 +294,7 @@ body.blog-light-theme .fdis { margin: 0; background: #f8f9fa; }
   background: #f6f8fa;
   color: #b3261e;
   font: .86em/1.5 'SFMono-Regular', Consolas, monospace;
+  font-size: max(14px, .86em); /* RULES 4.2: never under 14px */
 }
 
 .article-content pre { margin: 1.35rem 0 1.75rem; padding: 1.3rem 1.45rem; overflow-x: auto; border: 1px solid #30363d; border-radius: 10px; background: #202124; box-shadow: 0 2px 8px rgba(60,64,67,.12); }
@@ -491,7 +492,7 @@ body.blog-light-theme .fdis { margin: 0; background: #f8f9fa; }
 .article-content :not(pre) > code[class*=language-] {
   padding: .1em .35em; border: 1px solid #e1e4e8; border-radius: 4px;
   background: #f1f3f6; color: #1f2937; text-shadow: none;
-  white-space: normal; overflow-wrap: anywhere; font-size: .86em;
+  white-space: normal; overflow-wrap: anywhere; font-size: max(14px, .86em);
 }
 .article-content h3 code { font-size: .9em; }
 
