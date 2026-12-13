@@ -58,7 +58,7 @@ body.blog-light-theme .fdis { margin: 0; background: #f8f9fa; }
 
 /* Blog index */
 .blog-hero {
-  padding: 4.5rem 1.75rem 4rem;
+  padding: 2.75rem 1.75rem 2.25rem;
   border-bottom: 1px solid var(--blog-line);
   background: linear-gradient(135deg, #f8faff 0%, #f3f7ff 55%, #ffffff 100%);
 }
@@ -83,7 +83,7 @@ body.blog-light-theme .fdis { margin: 0; background: #f8f9fa; }
   max-width: 850px;
   margin: 0 0 1.15rem;
   color: #202124;
-  font-size: clamp(2.25rem, 5.5vw, 4rem);
+  font-size: clamp(2.125rem, 4.5vw, 3.1rem);
   font-weight: 500;
   line-height: 1.1;
   letter-spacing: -.04em;
@@ -91,12 +91,12 @@ body.blog-light-theme .fdis { margin: 0; background: #f8f9fa; }
 
 .blog-hero h1 strong { color: var(--blog-blue); font-weight: 650; }
 .blog-hero p { max-width: 735px; margin: 0; color: #5f6368; font-size: 1.04rem; line-height: 1.75; }
-.blog-main { width: min(1120px, calc(100% - 3.5rem)); margin: 0 auto; padding: 2.5rem 0 6rem; }
-.blog-tools { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 2rem; }
-.blog-filters { display: flex; flex-wrap: wrap; gap: .5rem; }
+.blog-main { width: min(1120px, calc(100% - 3.5rem)); margin: 0 auto; padding: 1.5rem 0 6rem; }
+.blog-tools { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
+.blog-filters { display: flex; flex-wrap: wrap; gap: .4rem; }
 
 .blog-filter {
-  padding: .55rem .9rem;
+  padding: .5rem .75rem;
   border: 1px solid #dadce0;
   border-radius: 999px;
   background: #ffffff;
@@ -188,7 +188,7 @@ body.blog-light-theme .fdis { margin: 0; background: #f8f9fa; }
 .blog-meta span { display: inline-flex; align-items: center; gap: 6px; }
 .blog-meta i { color: #80868b; }
 
-.blog-section-head { display: flex; justify-content: space-between; align-items: end; margin: 3.25rem 0 1.25rem; padding-bottom: .85rem; border-bottom: 1px solid var(--blog-line); }
+.blog-section-head { display: flex; justify-content: space-between; align-items: end; margin: 2rem 0 1.25rem; padding-bottom: .85rem; border-bottom: 1px solid var(--blog-line); }
 .blog-section-head h2 { color: #202124; font-size: 1.18rem; font-weight: 600; letter-spacing: -.02em; }
 .blog-section-head span { color: #5f6368; font-size: .875rem; }
 .blog-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
@@ -294,6 +294,7 @@ body.blog-light-theme .fdis { margin: 0; background: #f8f9fa; }
   background: #f6f8fa;
   color: #b3261e;
   font: .86em/1.5 'SFMono-Regular', Consolas, monospace;
+  font-size: max(14px, .86em); /* RULES 4.2: never under 14px */
 }
 
 .article-content pre { margin: 1.35rem 0 1.75rem; padding: 1.3rem 1.45rem; overflow-x: auto; border: 1px solid #30363d; border-radius: 10px; background: #202124; box-shadow: 0 2px 8px rgba(60,64,67,.12); }
@@ -436,14 +437,14 @@ body.blog-light-theme .fdis { margin: 0; background: #f8f9fa; }
 }
 
 @media (max-width: 720px) {
-  .blog-hero { padding: 3.25rem 1.15rem 3rem; }
+  .blog-hero { padding: 2.25rem 1.15rem 1.75rem; }
   .blog-hero h1 { font-size: clamp(2rem, 10vw, 3rem); }
   .blog-hero h1 br { display: none; }
   .blog-main { width: min(100% - 2rem, 1120px); padding-top: 2rem; }
   .blog-tools { align-items: stretch; flex-direction: column; }
   .blog-search { width: 100%; }
   .blog-featured { grid-template-columns: 1fr; }
-  .blog-featured-art { min-height: 210px; border-top: 1px solid #d2e3fc; border-left: 0; }
+  .blog-featured-art { display: none; }
   .blog-featured-art::before { width: 120px; height: 120px; font-size: 3rem; }
   .blog-featured-art::after { bottom: calc(50% - 90px); }
   .blog-grid,
@@ -491,7 +492,7 @@ body.blog-light-theme .fdis { margin: 0; background: #f8f9fa; }
 .article-content :not(pre) > code[class*=language-] {
   padding: .1em .35em; border: 1px solid #e1e4e8; border-radius: 4px;
   background: #f1f3f6; color: #1f2937; text-shadow: none;
-  white-space: normal; overflow-wrap: anywhere; font-size: .86em;
+  white-space: normal; overflow-wrap: anywhere; font-size: max(14px, .86em);
 }
 .article-content h3 code { font-size: .9em; }
 

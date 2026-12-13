@@ -10,18 +10,18 @@ extra_css:
 ---
 
 {% assign blog_posts = site.posts | where: "sfx_blog", true %}
-{% assign featured_post = blog_posts | where: "featured", true | first %}
+{% assign featured_post = blog_posts | first %}
 
 <div class="blog-shell">
   <header class="blog-hero reveal-up">
     <div class="blog-hero-inner">
       <div class="blog-eyebrow">SFX Support Knowledge Center</div>
-      <h1>Practical Salesforce guidance,<br><strong>clearly explained.</strong></h1>
-      <p>Readable, scenario-based guidance for interviews and real projects across Admin, Security, Flow, Apex, Deployment, Integration, and Salesforce AI.</p>
+      <h1>Salesforce + AI guides: <br><strong>errors, Apex and interviews.</strong></h1>
+      <p>Agentforce and Apex error fixes, Claude and OpenAI API setups, and interview questions. {{ blog_posts.size }} articles, newest {{ blog_posts.first.date | date: "%-d %b %Y" }}.</p>
     </div>
   </header>
 
-  <main class="blog-main">
+  <div class="blog-main">
     <div class="blog-tools reveal-up">
       <div class="blog-filters" role="group" aria-label="Filter blog posts by topic">
         <button class="blog-filter is-active" type="button" data-category="all">All</button>
@@ -96,7 +96,7 @@ extra_css:
         <a class="blog-series-card" href="/blog/?category=security"><i class="bi bi-shield-check"></i><h3>Secure &amp; Ship</h3><p>Security, deployment, integration, and maintainable architecture.</p></a>
       </div>
     </section>
-  </main>
+  </div>
 </div>
 
 <script>
@@ -106,13 +106,16 @@ document.addEventListener('DOMContentLoaded', function () {
   const search = document.getElementById('blog-search');
   const empty = document.getElementById('blog-empty');
   const count = document.getElementById('blog-result-count');
+  const alias = { 'salesforce-ai': 'ai', 'agentforce': 'ai', 'data-cloud': 'ai', 'data-360': 'ai', 'devops': 'deployment', 'triggers': 'apex' };
   let category = new URLSearchParams(window.location.search).get('category') || 'all';
 
   function applyFilters() {
     const term = (search.value || '').trim().toLowerCase();
     let visible = 0;
     posts.forEach(function (post) {
-      const categories = (post.dataset.categories || '').split(/\s+/);
+      // A post matches its own category and its parent chip (agentforce also shows under Salesforce + AI).
+      const own = (post.dataset.categories || '').split(/\s+/);
+      const categories = own.concat(own.map(function (c) { return alias[c]; }).filter(Boolean));
       const categoryMatch = category === 'all' || categories.includes(category);
       const searchMatch = !term || (post.dataset.search || '').includes(term);
       const show = categoryMatch && searchMatch;
