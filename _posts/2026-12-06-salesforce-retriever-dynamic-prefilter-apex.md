@@ -79,7 +79,7 @@ This appears in Prompt Builder Preview when a Knowledge Answers template resolve
 
 Prompt Builder could not resolve the retriever action before sending the prompt to the model. The message does not prove that the retriever was deleted.
 
-Salesforce documents a general `DATA_PROVIDER_INVALID` error for a provider that does not exist, has incomplete configuration, or is inaccessible. Salesforce does not confirm that every Preview message shown above maps to that exact error code.
+Salesforce documents a general `DATA_PROVIDER_INVALID` error for a provider that does not exist, has incomplete configuration, or is inaccessible. Salesforce does not confirm that the Preview message "Error occurs resolving a data provider" maps to that exact error code.
 
 The reported configuration used this value in the pre-filter:
 
@@ -96,7 +96,7 @@ Check which setup you have before you change anything. With an Agentforce Data L
 | Your setup | Dynamic pre-filter from Apex? | What to do |
 |---|---|---|
 | Agentforce Data Library + standard **Answer Questions with Knowledge** template | Not supported | Use a static pre-filter, or move to a custom prompt template with a custom retriever |
-| Custom prompt template + custom Einstein Search retriever | Supported through an earlier action | Follow the fix below |
+| Custom prompt template + custom Einstein Search retriever | Supported through an earlier action | Run an invocable Apex action before the retriever and bind its `Prompt` output through the Pre-filter resource picker |
 
 The provider identifier after `EinsteinSearch:` is generated for the org. Do not copy the identifier from another org or article.
 
@@ -344,7 +344,7 @@ Need this fixed in your org? [SFX can build it](/services/) with a written scope
 ## What errors are related to a retriever pre-filter failure?
 {: #related-errors}
 
-These errors identify nearby resolution problems but require different fixes:
+Six Prompt Builder errors sit close to this one: `DATA_PROVIDER_INVALID`, `INPUT_RESOLUTION_FAILURE`, `TEMPLATE_NO_ACTIVE_VERSION`, `TEMPLATE_QUERY_INVALID`, `TEMPLATE_FIELD_INVALID` and `OUTPUT_LANGUAGE_RESOLUTION_FAILURE`. Each needs a different fix:
 
 - `DATA_PROVIDER_INVALID`: A provider is missing, misconfigured, or inaccessible.
 - `INPUT_RESOLUTION_FAILURE`: A required input is absent, unreadable, or has the wrong type.
@@ -358,7 +358,7 @@ Indexing issues and missing `SourceRecordId` normally explain absent or collapse
 ## What are the official sources for Salesforce retriever pre-filters?
 {: #official-sources}
 
-The following Salesforce documentation was reviewed on December 6, 2026:
+The main sources are Salesforce Help's prefilter and retriever filter references, the Apex grounding guide and the Prompt Builder error reference, all reviewed on December 6, 2026:
 
 - [Customize Retriever Output with Prefilters](https://help.salesforce.com/s/articleView?id=ai.prompt_builder_prefilters.htm&language=en_US&type=5)
 - [Retriever Filters Reference](https://help.salesforce.com/s/articleView?id=data.c360_a_retriever_filter_reference.htm&language=en_US&type=5)
