@@ -358,7 +358,7 @@ Indexing issues and missing `SourceRecordId` normally explain absent or collapse
 ## What are the official sources for Salesforce retriever pre-filters?
 {: #official-sources}
 
-The main sources are Salesforce Help's prefilter and retriever filter references, the Apex grounding guide and the Prompt Builder error reference, all reviewed on December 6, 2026:
+The main sources are Salesforce Help's prefilter guide and the Prompt Builder error reference. All seven links were reviewed on December 6, 2026.
 
 - [Customize Retriever Output with Prefilters](https://help.salesforce.com/s/articleView?id=ai.prompt_builder_prefilters.htm&language=en_US&type=5)
 - [Retriever Filters Reference](https://help.salesforce.com/s/articleView?id=data.c360_a_retriever_filter_reference.htm&language=en_US&type=5)
