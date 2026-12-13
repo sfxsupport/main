@@ -83,7 +83,7 @@ body.blog-light-theme .fdis { margin: 0; background: #f8f9fa; }
   max-width: 850px;
   margin: 0 0 1.15rem;
   color: #202124;
-  font-size: clamp(2.1rem, 4.5vw, 3.1rem);
+  font-size: clamp(2.125rem, 4.5vw, 3.1rem);
   font-weight: 500;
   line-height: 1.1;
   letter-spacing: -.04em;

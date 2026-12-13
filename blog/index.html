@@ -21,7 +21,7 @@ extra_css:
     </div>
   </header>
 
-  <main class="blog-main">
+  <div class="blog-main">
     <div class="blog-tools reveal-up">
       <div class="blog-filters" role="group" aria-label="Filter blog posts by topic">
         <button class="blog-filter is-active" type="button" data-category="all">All</button>
@@ -96,7 +96,7 @@ extra_css:
         <a class="blog-series-card" href="/blog/?category=security"><i class="bi bi-shield-check"></i><h3>Secure &amp; Ship</h3><p>Security, deployment, integration, and maintainable architecture.</p></a>
       </div>
     </section>
-  </main>
+  </div>
 </div>
 
 <script>
@@ -106,13 +106,16 @@ document.addEventListener('DOMContentLoaded', function () {
   const search = document.getElementById('blog-search');
   const empty = document.getElementById('blog-empty');
   const count = document.getElementById('blog-result-count');
+  const alias = { 'salesforce-ai': 'ai', 'agentforce': 'ai', 'data-cloud': 'ai', 'data-360': 'ai', 'devops': 'deployment', 'triggers': 'apex' };
   let category = new URLSearchParams(window.location.search).get('category') || 'all';
 
   function applyFilters() {
     const term = (search.value || '').trim().toLowerCase();
     let visible = 0;
     posts.forEach(function (post) {
-      const categories = (post.dataset.categories || '').split(/\s+/);
+      // A post matches its own category and its parent chip (agentforce also shows under Salesforce + AI).
+      const own = (post.dataset.categories || '').split(/\s+/);
+      const categories = own.concat(own.map(function (c) { return alias[c]; }).filter(Boolean));
       const categoryMatch = category === 'all' || categories.includes(category);
       const searchMatch = !term || (post.dataset.search || '').includes(term);
       const show = categoryMatch && searchMatch;
