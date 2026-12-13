@@ -239,7 +239,8 @@ The language assertion reads the expected value from the database. It therefore 
 9. Click **Apply and Insert**, then save the template.
 10. Preview with a query that has a published article in the selected language.
 11. Review the resolved prompt and generated response, then activate the version.
-12. In **Setup → Agentforce Agents**, open the agent in Agentforce Builder. Create a custom agent action from this prompt template and use it in place of the standard Answer Questions with Knowledge action in the topic.
+12. In **Setup → Agentforce Agents**, open the agent in Agentforce Builder. Work in a draft version of the agent. Create a custom agent action from this prompt template and use it in place of the standard Answer Questions with Knowledge action in the topic.
+13. Commit the agent version, then activate it, so the agent uses the new action.
 
 Salesforce documents passing an earlier action's output into a later action's input. The exact generated token can vary with the action name and editor version, so select it instead of hand-writing it.
 
