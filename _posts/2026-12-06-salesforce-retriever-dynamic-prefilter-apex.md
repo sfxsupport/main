@@ -69,7 +69,7 @@ toc:
 ---
 
 ```text
-An error occurred during generation. Error occurs resolving a data provider: EinsteinSearch:Custom_KA_All_Records_and_Fields_Def_Retriev_1Cx_Z1d4b89b929. The data provider is either invalid or no longer exists.
+Error occurs resolving a data provider: EinsteinSearch:Custom_KA_All_Records_and_Fields_Def_Retriev_1Cx_Z1d4b89b929
 ```
 
 This appears in Prompt Builder Preview when a Knowledge Answers template resolves a custom Einstein Search retriever. Administrators and developers usually hit it after placing an Apex-style expression in a dynamic pre-filter.
@@ -79,7 +79,7 @@ This appears in Prompt Builder Preview when a Knowledge Answers template resolve
 
 Prompt Builder could not resolve the retriever action before sending the prompt to the model. The message does not prove that the retriever was deleted.
 
-Salesforce documents a general `DATA_PROVIDER_INVALID` error for a provider that does not exist, has incomplete configuration, or is inaccessible. Salesforce does not confirm that the Preview message "Error occurs resolving a data provider" maps to that exact error code.
+Salesforce documents a general `DATA_PROVIDER_INVALID` error for a provider that does not exist, has incomplete configuration, or is inaccessible. Salesforce does not confirm that this Preview data-provider message maps to that exact error code.
 
 The reported configuration used this value in the pre-filter:
 
@@ -227,8 +227,8 @@ The language assertion reads the expected value from the database. It therefore 
 ### Bind the output in Prompt Builder
 
 1. Go to **Setup → Prompt Builder**.
-2. Open your custom prompt template, not the standard Answer Questions with Knowledge template, and create an editable version.
-3. If the template has no input for the user's question, add a **Free Text** input, for example `Query`.
+2. Open your custom Flex prompt template, not the standard Answer Questions with Knowledge template, and create an editable version.
+3. If the Flex template has no input for the user's question, add a **Free Text** input, for example `Query`. Salesforce offers Free Text inputs only in Flex templates.
 4. Add an Apex action before the retriever. Use **Insert Resource → Apex → Configure Apex** and select **Get Knowledge Language**.
 5. Add or select the custom retriever action.
 6. Under **Template Settings → Search Parameters**, set **Search Text** to the Free Text input.
