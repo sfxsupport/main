@@ -75,7 +75,7 @@ This problem appears while an administrator evaluates Agentforce Coworker or ano
 ## What does being unable to report Agentforce sandbox Flex Credits by user mean?
 {: #what-it-means}
 
-The consumption exists, but the administrator is looking in the wrong org, using the wrong data source, or reporting on events for which Salesforce does not populate a user identifier.
+Metered sandbox usage is recorded in the production org, not in the sandbox. When the report shows nothing, the administrator is usually looking in the wrong org or data source, the events have no user identifier, or the test ran on an unmetered path that creates no Flex Credit event.
 
 Digital Wallet is not available inside a sandbox. Salesforce tracks sandbox consumption in the production environment that owns the entitlement. Open Digital Wallet or Data Cloud in that production org.
 
@@ -225,11 +225,11 @@ Open the permission set assigned to the administrator. Under System Permissions,
 
 The administrator also needs `Create and Customize Reports`. If access is through the Your Account app, Salesforce requires `Manage Billing` or the Your Account App admin user permission set.
 
-Confirm that the Digital Wallet and Data Cloud tabs are visible. Confirm that Data Cloud is enabled. Confirm that the administrator can access the data space containing `TenantEnrichedUsageEvent`.
+Confirm that the Digital Wallet and Data Cloud tabs are visible. Digital Wallet reporting needs a Data 360 license in the production org. Confirm that the administrator can access the data space containing `TenantEnrichedUsageEvent`.
 
 ### 4. Add the DLO to a data space
 
-Before creating the report, ensure that `TenantEnrichedUsageEvent` is assigned to a data space available to the administrator.
+Before creating the report, ensure that `TenantEnrichedUsageEvent` is assigned to a data space available to the administrator. Data governance is on by default in new orgs. If it is on, create a data access policy that grants the administrator access to this DLO, or the report returns no rows.
 
 The DLO can be copied during sandbox creation or cloning. Build the report on the production copy.
 
@@ -316,7 +316,7 @@ Need this fixed in your org? [SFX can build it](/services/) with a written scope
 ## What errors are related to Agentforce Flex Credit reporting?
 {: #related-errors}
 
-These symptoms have different causes and should not be treated as proof that consumption was not recorded:
+Five nearby symptoms look like missing Flex Credit data but have other causes. None of them proves that consumption was not recorded:
 
 - **Consumption cards are missing:** the user may lack `View Consumption`, tab visibility, Data Cloud access, or a supported entitlement.
 - **User ID is blank:** the event may not come from an authenticated internal employee using an Employee Agent.
@@ -327,7 +327,7 @@ These symptoms have different causes and should not be treated as proof that con
 ## What are the official sources for Agentforce Flex Credit reporting?
 {: #official-sources}
 
-The following Salesforce pages define the reporting source, fields, access requirements, rates, and testing exceptions:
+Salesforce documents per-user Flex Credit reporting across nine pages: the DLO report, its fields, access, rates, and testing exceptions.
 
 - [Create a Report on Usage by User ID](https://help.salesforce.com/s/articleView?id=xcloud.wallet_custom_report_userid.htm&language=en_US&type=5), accessed December 5, 2026.
 - [TenantEnrichedUsageEvent Data Lake Object](https://help.salesforce.com/s/articleView?id=xcloud.wallet_teue_reference.htm&language=en_US&type=5), accessed December 5, 2026.
@@ -344,37 +344,11 @@ The following Salesforce pages define the reporting source, fields, access requi
 
 No Apex, Flow, custom object, or deployable metadata is required. The supported fix is a production Data Cloud report, so there are no SFDX files and no deployment or Apex test commands.
 
-Apply these configuration steps:
+Apply the configuration in this order:
 
-```text
-1. Production Setup > Permission Sets:
-   Grant View Consumption and Create and Customize Reports.
-
-2. Production Data Cloud:
-   Add TenantEnrichedUsageEvent to an accessible data space.
-
-3. App Launcher > Data Cloud > Reports > New Report:
-   Select TenantEnrichedUsageEvent.
-
-4. Filter:
-   Usage Business Env Type = Sandbox
-   Usage Reporting Org ID = <18-character sandbox org ID from
-     SELECT Id FROM Organization>
-   Usage Type Developer Name =
-     Agentforce_StandardAction OR Agentforce_CustomAction
-   User ID != blank
-   Is Billable != False   (keeps true and blank rows)
-   Event Time = your test period
-
-5. Group:
-   User ID
-
-6. Summarise:
-   Sum of Units Consumed
-
-7. Save and compare:
-   Reconcile the report with Digital Wallet. If the Monthly Account
-   Summary and the invoice disagree, the invoice prevails.
-```
+1. In production, grant `View Consumption` and `Create and Customize Reports` (step 3 above).
+2. Add `TenantEnrichedUsageEvent` to an accessible data space, with a data access policy if governance is on (step 4).
+3. Build and save the report from the recipe in the working report section.
+4. Reconcile its total with Digital Wallet for the same period.
 
 No `sf project deploy start` command is needed. No `sf apex run test` command is needed.
