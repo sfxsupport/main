@@ -43,8 +43,8 @@ faq:
     a: "No. Current Salesforce documentation says capabilityType is no longer required for Apex used in prompt templates. It does not turn an Apex merge expression into a retriever pre-filter binding."
   - q: "Why does a valid language pre-filter return no Knowledge articles?"
     a: "Compare the Apex output with the exact indexed language value. A null value, a code-format difference, missing access, or an unindexed article can produce zero results without causing a provider-resolution error."
-  - q: "How many dynamic retriever filters can Salesforce use?"
-    a: "Salesforce supports up to 10 dynamic filter conditions on an individual retriever. Each placeholder can contain at most 40 characters and must follow Salesforce's naming rules."
+  - q: "How many retriever filter conditions can Salesforce use?"
+    a: "Salesforce allows up to 10 filter conditions in total on an individual retriever, static and dynamic together. Each placeholder can contain at most 40 characters and must follow Salesforce's naming rules."
 extra_css:
   - /assets/css/blog.css
 toc:
@@ -124,30 +124,6 @@ A valid filter that returns zero records is different from a provider-resolution
 
 Run the language calculation as an invocable Apex action before the retriever. Bind the action's `Prompt` output through the Pre-filter resource picker instead of typing an Apex token.
 
-### Bad pattern
-
-This class shape and direct binding are unsuitable for the pre-filter workflow:
-
-```apex
-public with sharing class LEXAI_KnowledgeLanguageService {
-    @InvocableMethod(label='Get Knowledge Language')
-    public static List<String> getKnowledgeLanguage() {
-        User runningUser = [
-            SELECT LanguageLocaleKey
-            FROM User
-            WHERE Id = :UserInfo.getUserId()
-        ];
-        return new List<String>{ runningUser.LanguageLocaleKey };
-    }
-}
-```
-
-```text
-Pre-filter: {!$Apex:LEXAI_KnowledgeLanguageService}
-```
-
-The token does not identify an output field. Typing it also bypasses the resource picker that Prompt Builder uses to create the action binding.
-
 ### Fixed Apex class
 
 Create `KnowledgeLanguageProvider.cls`:
@@ -196,7 +172,7 @@ public with sharing class KnowledgeLanguageProvider {
 }
 ```
 
-Current Salesforce documentation says an Apex prompt resource must accept `List<Request>` and return `List<Response>`. The response contains one string member named `Prompt`. Salesforce also says `capabilityType` is no longer required.
+When an Apex prompt resource takes inputs, Salesforce documentation says it must accept `List<Request>` and return `List<Response>`. The response contains one string member named `Prompt`. Salesforce also says `capabilityType` is no longer required.
 
 The `Request` class needs at least one `@InvocableVariable`. An empty inner class does not compile as an invocable parameter: Apex rejects it with "InvocableMethod methods do not support parameter type". The method also returns one response per request, as invocable methods must.
 
@@ -252,18 +228,39 @@ The language assertion reads the expected value from the database. It therefore 
 
 1. Go to **Setup → Prompt Builder**.
 2. Open your custom prompt template, not the standard Answer Questions with Knowledge template, and create an editable version.
-3. Add an Apex action before the retriever. Use **Insert Resource → Apex → Configure Apex** and select **Get Knowledge Language**.
-4. Add or select the custom retriever action.
-5. Under **Template Settings → Search Parameters**, click the Pre-filter field.
-6. Select the language output from the Apex action in the resource picker.
-7. Do not type an `$Apex` expression into that field.
-8. Click **Apply and Insert**, then save the template.
-9. Preview with a query that has a published article in the selected language.
-10. Review the resolved prompt and generated response before activating the version.
+3. If the template has no input for the user's question, add a **Free Text** input, for example `Query`.
+4. Add an Apex action before the retriever. Use **Insert Resource → Apex → Configure Apex** and select **Get Knowledge Language**.
+5. Add or select the custom retriever action.
+6. Under **Template Settings → Search Parameters**, set **Search Text** to the Free Text input.
+7. Click the Pre-filter field and select the language output from the Apex action in the resource picker.
+8. Do not type an `$Apex` expression into that field.
+9. Click **Apply and Insert**, then save the template.
+10. Preview with a query that has a published article in the selected language.
+11. Review the resolved prompt and generated response before activating the version.
 
 Salesforce documents passing an earlier action's output into a later action's input. The exact generated token can vary with the action name and editor version, so select it instead of hand-writing it.
 
 If the template does not expose the Apex output in its pre-filter picker, Salesforce has not documented direct Apex-to-prefilter binding for that template configuration. Use a custom template that supports both actions, or bind an existing text input or record field that the picker exposes. Do not guess a merge-field syntax.
+
+### Bad pattern
+
+This class shape (a bare `List<String>` with no `Prompt` output field) and direct binding are unsuitable for the pre-filter workflow:
+
+```apex
+public with sharing class LEXAI_KnowledgeLanguageService {
+    @InvocableMethod(label='Get Knowledge Language')
+    public static List<String> getKnowledgeLanguage() {
+        User runningUser = [
+            SELECT LanguageLocaleKey
+            FROM User
+            WHERE Id = :UserInfo.getUserId()
+        ];
+        return new List<String>{ runningUser.LanguageLocaleKey };
+    }
+}
+```
+
+Typing the `$Apex` token into the Pre-filter field does not identify an output field. It also bypasses the resource picker that Prompt Builder uses to create the action binding.
 
 ## How do I diagnose the retriever error step by step?
 {: #diagnose-error}
@@ -292,7 +289,7 @@ The runtime user also needs access to the Apex class, Knowledge content, indexed
 
 Finally, inspect the returned value. Test the Apex class independently and compare its output character for character with the indexed language. Check nulls, spaces, case, underscores, hyphens, and the filter operator.
 
-Salesforce supports up to **10** dynamic conditions per individual retriever. A placeholder can have at most **40 characters**. It must begin with a letter, contain no spaces, and be unique among the pre-filter fields.
+Salesforce allows up to **10** filter conditions in total per individual retriever, static and dynamic together. A placeholder can have at most **40 characters**. It must begin with a letter, use only letters, numbers and single underscores, not end with an underscore, and be unique among the pre-filter fields.
 
 `ArrayOfTexts` is not supported. Filter values cannot contain single quotes. Text values allow up to 255 characters, or 254 with `LIKE`. In Prompt Builder, append `%` when a dynamic `LIKE` filter needs prefix matching.
 
@@ -306,7 +303,7 @@ Salesforce documents prefilters for Enterprise, Performance, and Unlimited Editi
 In an enabled test org:
 
 1. Publish two test Knowledge articles in different languages.
-2. Include the language and `SourceRecordId` fields in the relevant search index and retriever output.
+2. In the search index, define the language field as a filter field, and include `SourceRecordId` in the retriever output. Retriever filters are available only for fields the search index defines as filter fields.
 3. Create an individual retriever with `Language Equal To {!$KnowledgeLanguage}`.
 4. Enable **Dynamic** for that condition.
 5. Activate the retriever.
