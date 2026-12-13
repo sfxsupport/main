@@ -226,6 +226,8 @@ The language assertion reads the expected value from the database. It therefore 
 
 ### Bind the output in Prompt Builder
 
+**Not run by us.** Our test org has no Data Cloud retriever, so these steps follow Salesforce's documentation and were not run end to end. The Apex class and its tests above were run.
+
 1. Go to **Setup → Prompt Builder**.
 2. Open your custom Flex prompt template, not the standard Answer Questions with Knowledge template, and create an editable version.
 3. If the Flex template has no input for the user's question, add a **Free Text** input, for example `Query`. Salesforce offers Free Text inputs only in Flex templates.
@@ -236,7 +238,8 @@ The language assertion reads the expected value from the database. It therefore 
 8. Do not type an `$Apex` expression into that field.
 9. Click **Apply and Insert**, then save the template.
 10. Preview with a query that has a published article in the selected language.
-11. Review the resolved prompt and generated response before activating the version.
+11. Review the resolved prompt and generated response, then activate the version.
+12. In **Setup → Agentforce Agents**, open the agent in Agentforce Builder. Create a custom agent action from this prompt template and use it in place of the standard Answer Questions with Knowledge action in the topic.
 
 Salesforce documents passing an earlier action's output into a later action's input. The exact generated token can vary with the action name and editor version, so select it instead of hand-writing it.
 
