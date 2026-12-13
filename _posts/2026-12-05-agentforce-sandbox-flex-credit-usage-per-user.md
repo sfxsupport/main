@@ -70,7 +70,7 @@ toc:
 
 There is no Salesforce error message here. The problem is that an administrator cannot see billable Agentforce Flex Credit consumption by user in a sandbox.
 
-This problem appears while an administrator evaluates Agentforce Coworker or another Employee Agent in a sandbox and tries to estimate what each user's agent actions cost before a wider rollout. This report covers the two Agentforce action usage types only. Other usage, such as Data 360 querying, is billed on separate rate-card lines.
+This problem appears while an administrator evaluates an Employee Agent in a sandbox and tries to estimate what each user's agent actions cost before a wider rollout. This report covers the two Agentforce action usage types only. Other usage, such as Data 360 querying, is billed on separate rate-card lines.
 
 ## What does being unable to report Agentforce sandbox Flex Credits by user mean?
 {: #what-it-means}
@@ -106,7 +106,7 @@ Most failures come from reporting inside the sandbox or assuming every billable 
 
 | Cause | How to confirm | Fix |
 |---|---|---|
-| You are looking inside the sandbox | Data Cloud in the sandbox shows no current usage events for it (a copy of the DLO made at sandbox creation does not keep updating) | Open the production entitlement org and report on `TenantEnrichedUsageEvent` |
+| You are looking inside the sandbox | `TenantEnrichedUsageEvent` in the sandbox has no records; Salesforce says to check the DLO in production | Open the production entitlement org and report on `TenantEnrichedUsageEvent` |
 | You used `GenAIGatewayRequest` | The report shows tokens and sessions but not rated credits | Use `Units Consumed`, `Usage Type Developer Name`, and billing fields from `TenantEnrichedUsageEvent` |
 | The report lacks sandbox filters | Production, sandbox, and scratch-org events appear together | Filter `Usage Business Env Type` to `Sandbox` and `Usage Reporting Org ID` to the target sandbox |
 | The event is outside supported user attribution | `User ID` is blank for guests, automation, Service Agents, or external users | Report by agent, action, feature, resource, or environment; do not present an inferred user as billed attribution |
@@ -223,7 +223,7 @@ Setup > Users > Permission Sets
 
 Open the permission set assigned to the administrator. Under System Permissions, grant `View Consumption`.
 
-The administrator also needs `Create and Customize Reports`. For Data Cloud reports, Salesforce also lists `Allow Access to View Reports in Data Cloud Reporting` and `Allows User Access Data Cloud` in production. If access is through the Your Account app, Salesforce requires `Manage Billing` or the Your Account App admin user permission set.
+The administrator also needs `Create and Customize Reports`. For Data Cloud reports, Salesforce also lists `Allow Access to View Reports in Data Cloud Reporting` and `Allows User Access Data Cloud` in production, and the org setting **Allow users to enable Data 360 Reporting (Lightning Experience Only)** must be on. If access is through the Your Account app, Salesforce requires `Manage Billing` or the Your Account App admin user permission set.
 
 Confirm that the Digital Wallet and Data Cloud tabs are visible. Digital Wallet reporting needs a Data 360 license in the production org. Confirm that the administrator can access the data space containing `TenantEnrichedUsageEvent`.
 
@@ -231,7 +231,7 @@ Confirm that the Digital Wallet and Data Cloud tabs are visible. Digital Wallet 
 
 Before creating the report, ensure that `TenantEnrichedUsageEvent` is assigned to a data space available to the administrator. Data governance is on by default in new orgs. If it is on, create a data access policy that grants the administrator access to this DLO, or the report returns no rows.
 
-The DLO can be copied during sandbox creation or cloning. Build the report on the production copy.
+In a sandbox the DLO has no records, even when it was copied at sandbox creation. Build the report in production.
 
 ### 5. Create the report
 
@@ -297,7 +297,7 @@ Use Testing API or Testing Center in Agentforce Studio when the goal is agent-qu
 ## How do I prevent Agentforce Flex Credit attribution gaps?
 {: #prevent}
 
-Standardise the report and test process before expanding Agentforce Coworker, and estimate other usage types, such as Data 360 querying, separately. Separate supported user attribution from activity that Salesforce records without a user ID.
+Standardise the report and test process before expanding Employee Agents, and estimate other usage types, such as Data 360 querying, separately. Separate supported user attribution from activity that Salesforce records without a user ID.
 
 - Save one production report per sandbox or use a required sandbox-org filter.
 - Include environment, reporting org ID, usage type, resource, billable status, and processed time in exports.
@@ -346,9 +346,9 @@ No Apex, Flow, custom object, or deployable metadata is required. The supported 
 
 Apply the configuration in this order, all in the production org that owns the entitlement:
 
-1. Permissions: `View Consumption`, `Create and Customize Reports`, `Allow Access to View Reports in Data Cloud Reporting`, and `Allows User Access Data Cloud`.
+1. Permissions: `View Consumption`, `Create and Customize Reports`, `Allow Access to View Reports in Data Cloud Reporting`, and `Allows User Access Data Cloud`, plus the org setting **Allow users to enable Data 360 Reporting (Lightning Experience Only)**.
 2. Data: `TenantEnrichedUsageEvent` in a data space the administrator can use, plus a data access policy when data governance is on.
 3. Report: a Data Cloud report on `TenantEnrichedUsageEvent` filtered to the sandbox's 18-character org ID, the two Agentforce action usage types, billable rows and your period, grouped by `User ID` with the sum of `Units Consumed`.
-4. Check: compare the total with Digital Wallet for the same period.
+4. Check: compare the total with Digital Wallet filtered to the same sandbox, the two Agentforce action usage types and the same period. Rows with a blank `User ID` are left out of the report, so its total can be lower than Digital Wallet's.
 
 No `sf project deploy start` command is needed. No `sf apex run test` command is needed.
