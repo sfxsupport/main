@@ -1,19 +1,20 @@
 ---
 layout: learning-topic
 permalink: /integration-patterns/
-intro_text: Explore essential Salesforce integration patterns and technologies. Learn how to connect Salesforce with external systems efficiently, reliably, and securely, enabling a unified business ecosystem.
-title: "Salesforce Integration Patterns, APIs & Interview Questions"
-headline: "Salesforce Integration Patterns and APIs: Complete Guide and Interview Questions"
+intro_text: "What happens if Salesforce saves an order but the sender times out? Try the retry example below before choosing an API."
+title: "Salesforce Integration Patterns and API Examples"
+headline: "Salesforce integration patterns with a retry example"
 sidebar_title: "Integration Patterns"
-description: "Salesforce integration patterns, REST vs SOAP vs Bulk vs Pub/Sub APIs, OAuth flows, Named Credentials, platform events and CDC, with interview questions."
+description: "Choose a Salesforce integration pattern by timing and direction. Walk through an order sync, test a timeout and prevent duplicate records on retry."
 keywords: "salesforce integration patterns, salesforce integration interview questions, salesforce rest api, bulk api 2.0, named credentials, platform events vs change data capture, salesforce oauth flows, pub/sub api"
 about: "Salesforce integration"
 level: "Advanced"
-updated: 2026-11-25
+updated: 2026-12-22
+last_modified_at: 2026-12-22
 topics:
   - id: introduction
     number: 1
-    title: "Introduction to Salesforce Integration"
+    title: "Order sync and retry test"
   - id: common-patterns
     number: 2
     title: "Common Integration Patterns"
@@ -45,13 +46,7 @@ topics:
     number: 11
     title: "Conclusion & Future Trends"
 quick_question: "Which Salesforce integration pattern should I use?"
-quick_answer: "Salesforce integration patterns are chosen by direction and timing. Use Request and Reply with a Named Credential callout when Salesforce needs an answer now, and Fire and Forget with platform events or Change Data Capture to notify other systems. Use Bulk API 2.0 for large data syncs, and the REST or Composite API when outside systems write to Salesforce."
-key_points:
-  - "Store endpoints and credentials in Named Credentials and External Credentials, never in code."
-  - "Bulk API 2.0 is built for large data loads; REST and Composite APIs suit smaller, real-time calls."
-  - "Platform events carry custom business events; Change Data Capture publishes record changes automatically."
-  - "Subscribe to events from outside Salesforce with the Pub/Sub API."
-  - "Use the JWT bearer or client credentials OAuth flow for server-to-server access."
+quick_answer: "Start with who sends the data and how soon they need a reply. Use a request and reply for an immediate price check. Use a platform event for a shipment notification. For a nightly catalog refresh, use a batch job with Bulk API 2.0."
 faq:
   - q: "What is the difference between REST and SOAP API in Salesforce?"
     a: "REST API uses JSON over simple HTTP methods and suits web, mobile and most modern integrations. SOAP API uses XML with a strict WSDL contract, which some enterprise and legacy systems require. Both work on the same data and limits."
@@ -84,20 +79,21 @@ sources:
 ---
 
 <section id="content-introduction" class="topic-content-section">
-  <h2>1. Introduction to Salesforce Integration</h2>
-  <p>In today's interconnected business world, Salesforce rarely operates in isolation. It often needs to exchange data and trigger processes with other systems — ERPs, marketing automation platforms, data warehouses, and custom applications. This connectivity is achieved through <strong>Salesforce Integration</strong>.</p>
-  <p>Effective integration ensures that data is consistent, processes are streamlined across systems, and a holistic view of customers and operations is maintained. Without proper integration, businesses face data silos, manual data entry, and inefficient workflows.</p>
-
-  <h3>Why is Integration Important?</h3>
-  <ul>
-    <li><strong>Data Consistency:</strong> Ensures data is accurate and up-to-date across all connected systems.</li>
-    <li><strong>Process Automation:</strong> Automates end-to-end business processes that span multiple applications.</li>
-    <li><strong>Enhanced Customer View:</strong> Provides a 360-degree view of the customer by consolidating information from various sources.</li>
-    <li><strong>Improved Efficiency:</strong> Eliminates manual data entry and reduces human error.</li>
-    <li><strong>Real-time Insights:</strong> Enables real-time data exchange for immediate decision-making.</li>
-    <li><strong>Scalability:</strong> Supports growing business needs by allowing systems to communicate seamlessly.</li>
-  </ul>
-  <p>This module covers the most common Salesforce integration patterns, the technologies available to implement them, and best practices for building robust and scalable integrations.</p>
+  <h2>1. How do you retry an order sync without creating a duplicate?</h2>
+  <p>Use a remote call-in when an order system writes to Salesforce. Give each order a stable key and use <a href="https://developer.salesforce.com/docs/platform/api/guide/sforce-api-calls-upsert.html">Salesforce upsert</a> to create or update the matching record.</p>
+  <h3>Run a timeout drill in a sandbox</h3>
+  <ol>
+    <li>On a test custom object for incoming orders, create a text field called <strong>Source Order Key</strong>. Mark it as both External ID and Unique. Give the integration user access to the object and fields.</li>
+    <li>Send a test order with the key <code>shop-A-204</code> and quantity 2. Supply all required fields. Use Source Order Key as the match field for the upsert.</li>
+    <li>Simulate a lost reply by ignoring the first success response. Resend the same order with the same key. Check that Salesforce has one record for that key and the record ID is unchanged.</li>
+    <li>Change the quantity to 3 and resend. The same record should now show 3. Reject a missing key before sending the request.</li>
+  </ol>
+  <details>
+    <summary style="cursor:pointer;color:#f59e0b;font-size:1rem">One order, two confirmation emails. What went wrong?</summary>
+    <p>An upsert can still trigger update automation. If the email belongs to order creation, set the record-triggered Flow to run only when a record is created. For a later milestone, send once when the status first enters the qualifying state. Keep a delivery record if the status can change back.</p>
+    <p>Repeat the timeout drill with outbound delivery disabled and count the planned notifications. Expect one creation notification across all three writes. Also test an older update arriving late. The key identifies the order, so check a source version separately before applying stale changes.</p>
+  </details>
+  <p>Need a hand with a failing sync? <a href="/services/">Request a paid integration review</a>. Include the two systems, the sync direction and what repeats. Leave out credentials and customer data.</p>
 </section>
 
 <section id="content-common-patterns" class="topic-content-section">
