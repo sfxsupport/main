@@ -46,7 +46,7 @@ topics:
     number: 11
     title: "Conclusion & Future Trends"
 quick_question: "Which Salesforce integration pattern should I use?"
-quick_answer: "Start with who sends the data and how soon they need a reply. Use a request and reply for an immediate price check. Use a platform event for a shipment notification. For a nightly catalog refresh, use a batch job with Bulk API 2.0."
+quick_answer: "Start with who sends the data and how soon they need a reply. Use a request and reply for an immediate price check. Use a platform event for a shipment notification. For a nightly catalog refresh, use a batch job with Bulk API 2.0. For incoming orders, upsert by a unique external ID."
 faq:
   - q: "What is the difference between REST and SOAP API in Salesforce?"
     a: "REST API uses JSON over simple HTTP methods and suits web, mobile and most modern integrations. SOAP API uses XML with a strict WSDL contract, which some enterprise and legacy systems require. Both work on the same data and limits."
@@ -86,15 +86,15 @@ sources:
   <h3>Run a timeout drill in a sandbox</h3>
   <ol>
     <li>On a test custom object for incoming orders, create a text field called <strong>Source Order Key</strong>. Mark it as both External ID and Unique. Give the integration user access to the object and fields.</li>
-    <li>Choose an unused key such as <code>shop-A-204</code>. Send a test order with that key and quantity 2. Supply all required fields. Use Source Order Key as the match field for the upsert.</li>
+    <li>Choose an unused key such as <code style="font-size:1rem">shop-A-204</code>. Send a test order with that key and quantity 2. Supply all required fields. Use Source Order Key as the match field for the upsert.</li>
     <li>Simulate a lost reply by ignoring the first success response. Resend the same order with the same key. Check that Salesforce has one record for that key and the record ID is unchanged.</li>
     <li>Change the quantity to 3 and resend. The same record should now show 3. Reject a missing key before sending the request.</li>
   </ol>
   <details>
     <summary style="cursor:pointer;color:#f59e0b;font-size:1rem">One order, two confirmation emails. What went wrong?</summary>
     <p>An upsert can still trigger update automation. If the email belongs to order creation, set the record-triggered Flow to run only when a record is created. For a later milestone, send once when the status first enters the qualifying state. Keep a delivery record if the status can change back.</p>
-    <p>For a second drill, choose a <strong>new, unused key</strong> such as <code>shop-A-205</code>. Reuse that new key across all three writes. In the sandbox, replace the email action with a test log entry. Expect one entry for the create-only Flow. If you reuse the first drill’s existing order, expect zero new creation entries.</p>
-    <p>For late updates, keep the last accepted source version on the order. Skip older or equal versions and test that version 2 cannot overwrite version 3. See the <a href="/blog/salesforce-integration-retries-idempotency/">Salesforce integration retry guide</a> for a worked example.</p>
+    <p>For a second drill, choose a <strong>new, unused key</strong> such as <code style="font-size:1rem">shop-A-205</code>. Reuse that new key across all three writes. In the sandbox, replace the email action with a test log entry. Expect one entry for the create-only Flow. If you reuse the first drill’s existing order, expect zero new creation entries.</p>
+    <p>For late updates, keep the last accepted source version on the order. Skip older or equal versions and test that version 2 cannot overwrite version 3. See the <a href="/blog/salesforce-integration-retries-idempotency/">Salesforce integration retry guide</a> for an upsert example.</p>
   </details>
   <p>Need a hand with a failing sync? <a href="/services/">Request a paid integration review</a>. Include the two systems, the sync direction and what repeats. Leave out credentials and customer data.</p>
 </section>

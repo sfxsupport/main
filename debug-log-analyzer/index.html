@@ -70,7 +70,7 @@ permalink: /debug-log-analyzer/
       display: flex; align-items: center; justify-content: center;
       box-shadow: 0 0 16px rgba(var(--blue),0.3);
     }
-    .nav-name { margin: 0; font-size: 14px; font-weight: 600; color: var(--t); letter-spacing: -0.01em; }
+    .nav-name { margin: 0; font-size: 16px; font-weight: 600; color: var(--t); letter-spacing: -0.01em; }
 
 
     .nav-right { display: flex; align-items: center; gap: 10px; }
@@ -99,27 +99,30 @@ permalink: /debug-log-analyzer/
     .desk {width:100%; max-width:740px; color:#ededed; font-size:16px; line-height:1.6;}
     .desk h1 { font-size:clamp(30px,4.2vw,44px);line-height:1.15;letter-spacing:-.035em; }
     .desk h2 { font-size:20px;line-height:1.35;letter-spacing:-.02em; }
+    .desk > p:first-of-type {font-size:clamp(18px,2vw,20px);}
+    #counts {white-space:pre-line;display:block;margin-top:8px;}
+    #tip {display:block;color:#d4d4d8;}
     .desk p { margin:10px 0 18px; color:#d4d4d8; }
     .desk a { color:#fbbf54; text-underline-offset:3px; }
     .panel {padding:clamp(16px,3vw,26px);margin:24px 0;background:#0d0d0d;border:1px solid #303030;border-radius:15px;}
     .group {display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
-    .desk .small {font-size:14px;color:#bdbdc5;margin:12px 0 0;}
+    .desk .small {font-size:16px;color:#bdbdc5;margin:12px 0 0;}
     .group button {font:inherit;font-weight:600;font-size:16px;min-height:44px;padding:9px 15px;border-radius:9px;cursor:pointer;color:#ededed;background:#202020;border:1px solid #595959;}
     .group #pick {color:#15100a;background:#fbbf54;border-color:#fbbf54;}
     .group button:hover {filter:brightness(1.15)}
     .desk :focus-visible {outline:3px solid #fbbf54;outline-offset:4px;}
     #results {margin:18px 0;border-bottom:1px solid #333;padding-bottom:16px;overflow-wrap:anywhere;}
     #hit {display:block;font-size:18px;margin:4px 0;color:#ffb59a;}
-    #mode {color:#bbb;font-size:14px;}
-    .desk summary {cursor:pointer;color:#ddd;font-size:15px;}
-    .desk pre {margin-top:12px;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;color:#c6c6cd}
+    #mode {color:#bbb;font-size:16px;}
+    .desk summary {cursor:pointer;color:#ddd;font-size:16px;}
+    .desk pre {margin-top:12px;font-size:16px;white-space:pre-wrap;overflow-wrap:anywhere;color:#c6c6cd}
     .desk .google-btn {font-size:16px;max-width:340px;padding:12px;}
-    .nav-home,#logout-btn,#user-chip {font-size:14px;color:#c8c8c8}
-    @media(max-width:480px){.nav-home {display:none}.desk .group button{padding:9px 12px;font-size:15px}}
+    .nav-home,#logout-btn,#user-chip {font-size:16px;color:#c8c8c8}
+    @media(max-width:480px){.nav-home {display:none}.desk .group button{padding:9px 12px;font-size:16px}}
     .google-btn {
       width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px;
       background: rgba(255,255,255,0.95); color: #1a1a1a; border: none; border-radius: 14px;
-      padding: 14px 20px; font-size: 14px; font-weight: 600;
+      padding: 14px 20px; font-size: 16px; font-weight: 600;
       cursor: pointer; font-family: inherit;
       transition: background 0.15s, transform 0.12s, box-shadow 0.15s;
       box-shadow: 0 1px 3px rgba(0,0,0,0.5), 0 4px 16px rgba(0,0,0,0.4);
@@ -152,7 +155,7 @@ permalink: /debug-log-analyzer/
       display: none; position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
       background: rgba(234,67,53,0.12); border: 1px solid rgba(234,67,53,0.3);
       color: #ff8080; border-radius: 10px; padding: 10px 20px;
-      font-size: 14px; z-index: 999; width:min(420px,90%);
+      font-size: 16px; z-index: 999; width:min(420px,90%);
       animation: fadeUp 0.3s ease;
     }
 
@@ -194,13 +197,16 @@ permalink: /debug-log-analyzer/
   <main id="landing">
     <div class="desk">
       <h1>Salesforce Debug Log Analyzer</h1>
-      <p>Find the first fatal error in an Apex log. Get the file line number and a count of SOQL query starts across the log.</p>
+      <p>Apex failed and the log is huge? Find the first fatal error, its line in the file and how many SOQL queries started.</p>
       <section class="panel" aria-labelledby="quick-title">
         <h2 id="quick-title">Quick check without sign-in</h2>
         <div id="results" role="status">
           <span id="mode">Sample · synthetic Apex log</span>
           <strong id="hit">Fatal error on log line 4</strong>
-          <span id="counts">1 fatal error · 1 exception event · 1 SOQL start</span>
+          <span id="tip">The sample query returned no rows. Check that the list has a record before reading its first item on Apex line 8.</span>
+          <span id="counts">1 fatal error
+1 exception event
+1 SOQL start</span>
         </div>
         <div class="group">
           <input hidden type="file" id="logfile" accept=".log,.txt,text/plain" aria-label="Choose a debug log">
@@ -212,10 +218,10 @@ permalink: /debug-log-analyzer/
 09:00:00.001 (2)|SOQL_EXECUTE_END|[7]|Rows:0
 09:00:00.002 (3)|EXCEPTION_THROWN|[8]|System.ListException: List index out of bounds: 0
 09:00:00.003 (4)|FATAL_ERROR|System.ListException: List index out of bounds: 0</pre>
-        <p class="small">The query returned no rows. Check that the list has a record before reading its first item. Log line 4 is a file position. The exception on line 3 points to Apex line 8.</p></details>
+        <p class="small">Log line 4 is a file position. The exception on line 3 points to Apex line 8.</p></details>
       </section>
       <h2>Inspect the full trace</h2>
-      <p>Use the signed-in analyzer to group repeated SOQL queries and explore the execution timeline.</p>
+      <p>Sign in to see which SOQL queries repeat and where they run in the execution timeline.</p>
       <button type="button" class="google-btn" id="sign-in-btn" disabled>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
@@ -228,7 +234,8 @@ permalink: /debug-log-analyzer/
       </button>
 
       <div id="login-status" role="status"></div>
-      <p class="small">Google sign-in supplies your account ID and profile. The app stores your ID and display name or email in this browser. AI features can send log context to a server. Remove sensitive data first. <a href="/privacy/">Extension privacy policy</a></p>
+      <p class="small">Google sign-in supplies your account ID and profile. The app stores your ID and display name or email in this browser.</p>
+      <p class="small">AI features can send log context to a server. Remove sensitive data first. <a href="/privacy/">Extension privacy policy</a></p>
       <p style="margin-top:22px">Need help fixing the cause? <a href="/services/">Request a paid Apex review</a>.</p>
     </div>
   </main>
@@ -236,19 +243,34 @@ permalink: /debug-log-analyzer/
     (() => {
       const el = id => document.getElementById(id);
       let run = 0;
+      const sampleTip = el('tip').textContent;
       function display(mode, hit, counts) {
         el('mode').textContent = mode;
         el('hit').textContent = hit;
-        el('counts').textContent = counts;
+        el('counts').textContent = counts.split(' · ').join('\n');
+        el('tip').textContent = mode.startsWith('Sample') ? sampleTip : '';
       }
       function check(text, mode) {
+        let tip = '';
         let fatal = 0, thrown = 0, queries = 0, firstFatal = 0, firstThrown = 0, line = 0;
         const marker = /^\s*\d{1,2}:\d{2}:\d{2}(?:\.\d+)?\s*(?:\(\d+\))?\|(FATAL_ERROR|EXCEPTION_THROWN|SOQL_EXECUTE_BEGIN)(?:\||$)/;
         for (const row of text.matchAll(/[^\r\n]*(?:\r\n|\n|\r|$)/g)) {
           line++;
           const match = marker.exec(row[0].trimEnd());
           if (!match) continue;
-          if (match[1] === 'FATAL_ERROR') { fatal++; if (!firstFatal) firstFatal = line; }
+          if (match[1] === 'FATAL_ERROR') { fatal++; if (!firstFatal) {
+            firstFatal = line;
+            const error = row[0].split('|', 3)[2] || '';
+            if (/^System[.]ListException: List index out of bounds/.test(error)) {
+              tip = 'Check that the list contains the requested index before reading it.';
+            } else if (/^System[.]NullPointerException/.test(error)) {
+              tip = 'Look for a null object on the failing Apex line. Check the value before reading a field.';
+            } else if (/^System[.]LimitException: Too many SOQL queries/.test(error)) {
+              tip = 'Look for repeated queries in loops and automation that runs again after an update.';
+            } else {
+              tip = 'Open this line in your editor. Check the exception type and the stack trace that follows.';
+            }
+          } }
           else if (match[1] === 'EXCEPTION_THROWN') { thrown++; if (!firstThrown) firstThrown = line; }
           else queries++;
         }
@@ -256,11 +278,12 @@ permalink: /debug-log-analyzer/
           'Exception on log line ' + firstThrown + ' (may be caught)' : 'No fatal or exception events found';
         const amount = (n, unit) => n + ' ' + unit + (n === 1 ? '' : 's');
         display(mode, hit, [amount(fatal,'fatal error'),amount(thrown,'exception event'),amount(queries,'SOQL start')].join(' · '));
+        if (!mode.startsWith('Sample')) el('tip').textContent = tip;
       }
       setTimeout(() => {
         const button = el('sign-in-btn');
         if (button.disabled && !button.classList.contains('loading')) {
-          el('login-status').textContent = 'Google sign-in is still loading. The quick check works independently.';
+          el('login-status').textContent = 'If Google sign-in does not load, refresh this page or try another browser. You can still use the quick check.';
         }
       }, 8000);
       el('pick').onclick = () => el('logfile').click();
