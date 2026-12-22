@@ -72,6 +72,8 @@ related:
   - title: "Lightning Web Components"
     url: "/lwc-essentials/"
 sources:
+  - title: "Salesforce upsert() reference"
+    url: "https://developer.salesforce.com/docs/platform/api/guide/sforce-api-calls-upsert.html"
   - title: "Integration Patterns and Practices"
     url: "https://developer.salesforce.com/docs/atlas.en-us.integration_patterns_and_practices.meta/integration_patterns_and_practices/integ_pat_intro_overview.htm"
   - title: "Named Credentials"
@@ -84,14 +86,15 @@ sources:
   <h3>Run a timeout drill in a sandbox</h3>
   <ol>
     <li>On a test custom object for incoming orders, create a text field called <strong>Source Order Key</strong>. Mark it as both External ID and Unique. Give the integration user access to the object and fields.</li>
-    <li>Send a test order with the key <code>shop-A-204</code> and quantity 2. Supply all required fields. Use Source Order Key as the match field for the upsert.</li>
+    <li>Choose an unused key such as <code>shop-A-204</code>. Send a test order with that key and quantity 2. Supply all required fields. Use Source Order Key as the match field for the upsert.</li>
     <li>Simulate a lost reply by ignoring the first success response. Resend the same order with the same key. Check that Salesforce has one record for that key and the record ID is unchanged.</li>
     <li>Change the quantity to 3 and resend. The same record should now show 3. Reject a missing key before sending the request.</li>
   </ol>
   <details>
     <summary style="cursor:pointer;color:#f59e0b;font-size:1rem">One order, two confirmation emails. What went wrong?</summary>
     <p>An upsert can still trigger update automation. If the email belongs to order creation, set the record-triggered Flow to run only when a record is created. For a later milestone, send once when the status first enters the qualifying state. Keep a delivery record if the status can change back.</p>
-    <p>Repeat the timeout drill with outbound delivery disabled and count the planned notifications. Expect one creation notification across all three writes. Also test an older update arriving late. The key identifies the order, so check a source version separately before applying stale changes.</p>
+    <p>For a second drill, choose a <strong>new, unused key</strong> such as <code>shop-A-205</code>. Reuse that new key across all three writes. In the sandbox, replace the email action with a test log entry. Expect one entry for the create-only Flow. If you reuse the first drill’s existing order, expect zero new creation entries.</p>
+    <p>For late updates, keep the last accepted source version on the order. Skip older or equal versions and test that version 2 cannot overwrite version 3. See the <a href="/blog/salesforce-integration-retries-idempotency/">Salesforce integration retry guide</a> for a worked example.</p>
   </details>
   <p>Need a hand with a failing sync? <a href="/services/">Request a paid integration review</a>. Include the two systems, the sync direction and what repeats. Leave out credentials and customer data.</p>
 </section>
