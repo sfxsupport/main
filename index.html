@@ -244,9 +244,9 @@ nav.dnav a:hover{color:var(--t);}
 
 /* ─── HERO ─── */
 #hero{
-  min-height:min(100vh,860px);
-  padding-top:58px;          /* clear fixed header */
-  padding-bottom:5rem;
+  min-height:0;
+  padding-top:116px;
+  padding-bottom:2rem;
   position:relative;z-index:1;
   display:flex;
   align-items:center;
@@ -268,7 +268,7 @@ nav.dnav a:hover{color:var(--t);}
 }
 h1.hero-h{
   font-family:'Geist',sans-serif;
-  font-size:clamp(2.8rem,5.2vw,4.4rem);
+  font-size:clamp(2.3rem,4.4vw,3.5rem);
   font-weight:300;line-height:1.07;color:var(--t);
   letter-spacing:-.03em;margin-bottom:1.5rem;
 }
@@ -676,7 +676,7 @@ footer{
   .stps{grid-template-columns:1fr;}
   .cc-inner{grid-template-columns:1fr;}.cc-action{align-items:flex-start;}
   .cc-contact-links{align-items:flex-start;}
-  nav.dnav,.bg-btn{display:none;}.hbg{display:block;}
+  nav.dnav,.bg-btn{display:none;}.hbg{display:block;min-height:44px;font-size:16px;}
   .btn-contact{width:100%;justify-content:center;}
 }
 @media(max-width:520px){
@@ -695,11 +695,13 @@ body::before,body::after{display:none !important;}
 .it{font-family:inherit !important;font-style:normal !important;font-weight:inherit;color:var(--t2);}
 h1,h2,h3{letter-spacing:-.03em;}
 code,pre,kbd{font-family:'Geist Mono',ui-monospace,Menlo,monospace !important;}
-.svc-chips{margin-top:1.75rem;max-width:460px;}
-.svc-chips p{margin:0 0 .7rem;color:var(--t3);font-size:.875rem;letter-spacing:.02em;}
-.svc-chips div{display:flex;flex-wrap:wrap;gap:6px;}
-.svc-chips a{padding:.32rem .7rem;color:var(--t2);font-size:.875rem;text-decoration:none;border:1px solid var(--b);border-radius:999px;transition:color .15s,border-color .15s;}
-.svc-chips a:hover{color:var(--t);border-color:rgba(255,255,255,.25);}
+#what{padding-top:5rem}
+#what .wi h3{font-size:1.125rem;font-weight:600}
+#what .wi p,.km{color:#d4d4d8;font-size:1rem;font-weight:400}
+#what .wi-ic{font:500 14px Geist,system-ui,sans-serif;color:#ededed}
+#hero .hero-trust{display:block;color:#b4b4bc;line-height:1.6}
+#hero .kc{max-height:none}
+@media(max-width:860px){#what{padding-top:2rem}#what .wg{gap:2rem}#what .wi{padding:1.125rem}#what .wi-ic{display:none}}
 .desc a{color:var(--t);text-underline-offset:3px;}
 .faqa a{color:var(--t);text-underline-offset:3px;}
 a.tc,.tools a,#tools a{color:inherit;}
@@ -829,14 +831,14 @@ a.prod-shot:hover{border-color:rgba(var(--pc),.45);transform:translateY(-2px);}
       <a href="/chatbot/" class="btn-w" style="padding:.35rem .8rem;font-size:.875rem;">
         <span class="live"></span>Ask Krrish
       </a>
-      <button class="hbg" onclick="toggleMob()" aria-label="Open menu"><i class="bi bi-list" aria-hidden="true"></i></button>
+      <button class="hbg" onclick="toggleMob()" aria-label="Open menu">Menu</button>
     </div>
   </div>
 </header>
 
 <!-- Mobile -->
 <div id="mob">
-  <button class="mx" onclick="toggleMob()" aria-label="Close menu"><i class="bi bi-x" aria-hidden="true"></i></button>
+  <button class="mx" onclick="toggleMob()" aria-label="Close menu">Close</button>
   <a href="/">Home</a>
   <button class="ml" onclick="document.getElementById('ms').classList.toggle('open')">Learning</button>
   <div id="ms" class="ms">
@@ -894,25 +896,16 @@ a.prod-shot:hover{border-color:rgba(var(--pc),.45);transform:translateY(-2px);}
       <span class="live"></span>&nbsp;Independent Salesforce + AI team
     </div>
     <h1 class="hero-h r d1">
-      Salesforce + AI,<br>
-      <span class="it">built right.</span>
+      Salesforce Flow, Apex and Agentforce <span class="it">fixes.</span>
     </h1>
     <p class="hero-sub r d2">
-      Your Agentforce agent picks the wrong action, or your Apex call to an LLM times out in bulk. We fix it, or build it right, with a written scope and fixed quote before work starts.
+      A Flow fails on bulk updates. An agent picks the wrong action. We trace the cause, agree on a fixed quote and test the fix in your sandbox.
     </p>
     <div class="hero-btns r d3">
       <a href="/services/#enquire" class="btn-w">Discuss a project &rarr;</a>
-      <a href="/chatbot/" class="btn-o"><span class="live"></span>&nbsp;Ask Krrish</a>
+      <a href="/services/salesforce-flow-checker/" class="btn-o">Check a Flow &rarr;</a>
     </div>
-    <div class="hero-trust r d4">
-      <span><i class="bi bi-cpu"></i> Salesforce + AI services</span>
-      <span class="htd">·</span>
-      <span><i class="bi bi-file-earmark-text"></i> Written scope and fixed quote</span>
-      <span class="htd">·</span>
-      <span><i class="bi bi-patch-check"></i> Reviewed against official docs</span>
-      <span class="htd">·</span>
-      <a href="/services/salesforce-flow-checker/" style="color:inherit;text-decoration:underline;text-underline-offset:4px">Check a Salesforce Flow &rarr;</a>
-    </div>
+    <p class="hero-trust r d4">Your scope and handover are reviewed by <a href="https://www.linkedin.com/in/abhay-nama-0739793a7/" style="color:var(--t);text-underline-offset:3px;white-space:nowrap">Abhay Nama</a></p>
   </div>
 
   <!-- Right — Ask Krrish chat -->
@@ -926,15 +919,12 @@ a.prod-shot:hover{border-color:rgba(var(--pc),.45);transform:translateY(-2px);}
       </span>
     </div>
     <div class="kc-msgs">
-      <div class="km u">My trigger is hitting governor limits on bulk insert. What's wrong?</div>
+      <div class="km u">Why does my Flow save one case but fail on an import?</div>
       <div class="km k">
-        Classic bulk issue. You're likely doing <strong>DML or SOQL inside a loop</strong>.<br><br>
-        Move your query outside:<br>
-        <code>Map&lt;Id,Account&gt; accMap = new Map&lt;Id,Account&gt;([SELECT Id FROM Account WHERE ...]);</code><br><br>
-        Then loop over <code>Trigger.new</code> and reference the map. This keeps you within the <strong>100 SOQL / 150 DML</strong> limits.
+        Check the loop in Flow Builder. Does <strong>Update Records</strong> run on every pass?
+        <br><br>Use Assignment to collect changes, then try one Update Records step on the After Last path.
+        <br><br><a href="/services/salesforce-flow-checker/" style="color:var(--t);text-underline-offset:3px">Run the case example &rarr;</a>
       </div>
-      <div class="km u">Can you show me the full handler pattern?</div>
-      <div class="km k">Of course. Here's a <strong>TriggerHandler architecture</strong> with a dispatcher, handler interface, and bulk-safe implementation. Want Apex or a Flow alternative?</div>
     </div>
     <div class="kc-chips">
       <span class="chip">Apex trigger help</span>
@@ -951,7 +941,7 @@ a.prod-shot:hover{border-color:rgba(var(--pc),.45);transform:translateY(-2px);}
         maxlength="300"
       >
       <button class="kc-send" id="hero-send-btn" onclick="redirectToChat()" aria-label="Send">
-        <i class="bi bi-arrow-up"></i>
+        <span aria-hidden="true">↑</span>
       </button>
     </div>
   </div>
@@ -964,16 +954,14 @@ a.prod-shot:hover{border-color:rgba(var(--pc),.45);transform:translateY(-2px);}
     <div class="wg">
       <div>
         <div class="label r">What We Solve</div>
-        <h2 class="r d1">Salesforce<br>and AI,<br><strong>end to end.</strong></h2>
-        <p class="desc r d2" style="margin-bottom:2.5rem;">
-          Guides, tools and working code for Salesforce AI work: Agentforce, Prompt Builder, LLM callouts from Apex, RAG and MCP. All of it built on deep Apex, Flow and LWC experience.
-        </p>
-        <a href="/blog/" class="btn-w r d3">Read the solution guides &rarr;</a>
-        <div class="svc-chips r d3"><p>Want it built? Our AI services:</p><div><a href="/services/ai-agent-development/">AI agent development</a><a href="/services/salesforce-agentforce-development/">Agentforce development</a><a href="/services/custom-rag-solutions/">Custom RAG</a><a href="/services/salesforce-ai-integration/">AI + Salesforce integration</a><a href="/services/ai-customer-support-agent/">Customer support AI agents</a><a href="/services/ai-lead-qualification/">AI lead qualification</a><a href="/services/ai-knowledge-base-assistant/">AI knowledge assistant</a><a href="/services/ai-workflow-automation/">AI workflow automation</a></div></div>
+        <h2 class="r d1">Six ways we help Salesforce teams use AI</h2>
+        <p class="desc r d2" style="margin:1.5rem 0">Start with a working example. A case import calls Update Records inside a loop. <a href="/services/salesforce-flow-checker/">Run the Flow checker</a> to find the step and see what to move.</p>
+        <p class="desc r d2" style="margin-bottom:1.5rem">For an AI integration, see <a href="/blog/call-claude-openai-gemini-from-apex/">the Apex code for calling an AI model</a> or <a href="/agentforce-pricing-calculator/">calculate Agentforce costs</a>.</p>
+        <a href="/services/" class="btn-w r d3">See all services &rarr;</a>
       </div>
       <div class="what-list r d2">
         <div class="wi">
-          <div class="wi-ic"><i class="bi bi-robot"></i></div>
+          <div class="wi-ic" aria-hidden="true">01</div>
           <div>
             <h3><a href="/services/salesforce-agentforce-development/" style="color:inherit;text-decoration:none">Agentforce agents &amp; actions</a></h3>
             <p>Custom Apex and Flow actions, topics and instructions that route correctly, permissions, and agent testing.</p>
@@ -981,7 +969,7 @@ a.prod-shot:hover{border-color:rgba(var(--pc),.45);transform:translateY(-2px);}
           </div>
         </div>
         <div class="wi">
-          <div class="wi-ic"><i class="bi bi-chat-square-text"></i></div>
+          <div class="wi-ic" aria-hidden="true">02</div>
           <div>
             <h3>Prompt Builder &amp; Models API</h3>
             <p>Prompt templates grounded with Apex and Flow, called from Apex, returning structured output.</p>
@@ -989,7 +977,7 @@ a.prod-shot:hover{border-color:rgba(var(--pc),.45);transform:translateY(-2px);}
           </div>
         </div>
         <div class="wi">
-          <div class="wi-ic"><i class="bi bi-plug"></i></div>
+          <div class="wi-ic" aria-hidden="true">03</div>
           <div>
             <h3><a href="/services/salesforce-ai-integration/" style="color:inherit;text-decoration:none">Claude, OpenAI &amp; Gemini from Apex</a></h3>
             <p>Secure LLM callouts with Named Credentials, bulk-safe Batch Apex, retries and tests.</p>
@@ -997,7 +985,7 @@ a.prod-shot:hover{border-color:rgba(var(--pc),.45);transform:translateY(-2px);}
           </div>
         </div>
         <div class="wi">
-          <div class="wi-ic"><i class="bi bi-database"></i></div>
+          <div class="wi-ic" aria-hidden="true">04</div>
           <div>
             <h3><a href="/services/custom-rag-solutions/" style="color:inherit;text-decoration:none">Data Cloud RAG &amp; Knowledge</a></h3>
             <p>Search indexes, retrievers and Data Libraries so agents answer from your own data.</p>
@@ -1005,7 +993,7 @@ a.prod-shot:hover{border-color:rgba(var(--pc),.45);transform:translateY(-2px);}
           </div>
         </div>
         <div class="wi">
-          <div class="wi-ic"><i class="bi bi-diagram-3"></i></div>
+          <div class="wi-ic" aria-hidden="true">05</div>
           <div>
             <h3>MCP &amp; AI developer tools</h3>
             <p>Connect AI tools to Salesforce with MCP, and use AI to debug logs and write tests safely.</p>
@@ -1013,7 +1001,7 @@ a.prod-shot:hover{border-color:rgba(var(--pc),.45);transform:translateY(-2px);}
           </div>
         </div>
         <div class="wi">
-          <div class="wi-ic"><i class="bi bi-speedometer2"></i></div>
+          <div class="wi-ic" aria-hidden="true">06</div>
           <div>
             <h3>AI cost, guardrails &amp; fixes</h3>
             <p>Agentforce Flex Credit usage, prompt-injection guardrails, and fixing agents that misbehave.</p>
@@ -1129,7 +1117,7 @@ a.prod-shot:hover{border-color:rgba(var(--pc),.45);transform:translateY(-2px);}
       <h2 class="r d1">Common<br><strong>questions.</strong></h2>
     </div>
     <div class="faqw r d2">
-      <div class="faqi"><button class="faqq" onclick="faq(this)">Who is behind SFX Support?<i class="bi bi-plus fiq"></i></button><div class="faqa">SFX Support is a Salesforce + AI solutions team led by founder Abhay Nama, reviewing every piece of work. We publish Salesforce + AI solution guides checked against official docs, and build Agentforce, Prompt Builder and AI integrations for clients. SFX Travel Manager is our separate software product.</div></div>
+      <div class="faqi"><button class="faqq" onclick="faq(this)">Who is behind SFX Support?<i class="bi bi-plus fiq"></i></button><div class="faqa">SFX Support is a Salesforce + AI solutions team led by founder <a href="https://www.linkedin.com/in/abhay-nama-0739793a7/">Abhay Nama</a>, who reviews every project. We publish Salesforce + AI solution guides checked against official docs, and build Agentforce, Prompt Builder and AI integrations for clients. SFX Travel Manager is our separate software product.</div></div>
       <div class="faqi"><button class="faqq" onclick="faq(this)">What does SFX work on?<i class="bi bi-plus fiq"></i></button><div class="faqa">Only Salesforce + AI: Agentforce agents and custom actions, Prompt Builder and the Models API, Claude/OpenAI/Gemini integrations from Apex, Data Cloud RAG, MCP, and fixing or tuning AI that is already live. Our solution guides include working code you can copy and deploy.</div></div>
       <div class="faqi"><button class="faqq" onclick="faq(this)">How does Ask Krrish work?<i class="bi bi-plus fiq"></i></button><div class="faqa">Ask Krrish is an AI built for Salesforce — tuned for technical questions, code help, best practices, and debugging guidance. Sign in with Google and start asking. Usage has a daily message limit that resets every 24 hours.</div></div>
       <div class="faqi"><button class="faqq" onclick="faq(this)">Can SFX build this in my org?<i class="bi bi-plus fiq"></i></button><div class="faqa">Yes. SFX builds and fixes Agentforce actions, Prompt Builder templates, LLM integrations from Apex, Flows and LWC as paid, fixed-scope work. You get a written scope and a fixed quote before anything starts. <a href="/services/">See services</a>.</div></div>

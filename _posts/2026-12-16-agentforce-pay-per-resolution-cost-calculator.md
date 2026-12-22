@@ -9,7 +9,7 @@ topic_research:
 layout: blog-post
 sfx_blog: true
 featured: false
-title: "Calculate Agentforce Pay-Per-Resolution Cost"
+title: "Agentforce cost calculator for actions and resolutions"
 seo_title: "Agentforce Pay-Per-Resolution Cost Calculator"
 description: "Compare Agentforce pay-per-resolution cost with Flex Credits and per-user pricing. Enter your monthly actions, billable resolutions, and seats."
 date: 2026-12-16 18:14:00 +0530
@@ -68,23 +68,77 @@ toc:
     label: "Solution kit"
 ---
 
-Buyers comparing Agentforce pay-per-resolution, Flex Credit action billing, and per-user licensing need a monthly estimate based on their own support volumes.
+The same 10,000 chats can cost **$2,000 by action** or **$12,000 by resolution**. The difference comes from how often the agent acts and how many resolution windows qualify. Change the example below to test your own month.
 
-You have a month of support traffic, an estimate from the Salesforce calculator, and a quote that includes seats. The budget is due, but those numbers describe different things.
+<div id="sfx-meter">
+  <style>
+    #sfx-meter{border:1px solid #cad3df;border-radius:14px;padding:20px;margin:20px 0 32px;background:#f7faff;color:#17243a;font-size:16px}
+    #sfx-meter label{display:grid;align-items:center;gap:8px;grid-template-columns:minmax(0,1fr) minmax(100px,30%);margin:14px 0;line-height:1.35}
+    #sfx-meter input{background:white;color:#18263a;font:inherit;padding:9px 6px;border:1px solid #75849a;border-radius:7px;width:100%;min-width:0}
+    #sfx-meter small{display:block;font-size:14px;color:#405571;line-height:1.5}
+    #sfx-meter output{display:block;padding:10px 0;border-top:1px solid #ccd7e3;font-weight:600;overflow-wrap:anywhere}
+    #sfx-meter #cost-gap{color:#154c8b}
+    #sfx-meter a{display:inline-block;margin-top:12px;text-decoration:underline}
+    @media(max-width:520px){#sfx-meter{padding:14px}#sfx-meter label{grid-template-columns:1fr}}
+  </style>
+  <strong>Monthly cost at USD list rates</strong>
+  <small>Example workload · production, before discounts and included credits</small>
+  <label>Standard or custom actions<input id="actions-count" type="number" min="0" max="1000000000" step="1" value="20000" inputmode="numeric"></label>
+  <label>Billable Help Agent resolutions<input id="res-count" type="number" min="0" max="1000000000" step="1" value="6000" inputmode="numeric"></label>
+  <div aria-live="polite">
+    <output id="cost-actions">Actions · $2,000</output>
+    <output id="cost-res">Resolutions · $12,000</output>
+    <output id="cost-gap">Action billing costs $10,000 less.</output>
+  </div>
+  <label>Employee seats, separate example<input id="seat-count" type="number" min="0" max="1000000000" step="1" value="200" inputmode="numeric"></label>
+  <output id="cost-seats">Employee workload · $3,000</output>
+  <small>The employee example uses the same action count plus $5 per eligible user. Keep it separate from the two customer options. Other charges may apply.</small>
+  <a href="/services/#ai-usage-review">Request a review of your usage →</a>
+  <noscript>Enable JavaScript for live totals or use the spreadsheet below.</noscript>
+</div>
+<script>
+(function(){
+  const el = id => document.getElementById(id);
+  const usd = cents => (cents/100).toLocaleString('en-US',{style:'currency',currency:'USD',minimumFractionDigits:cents%100 ? 2 : 0,maximumFractionDigits:2});
+  function refresh(){
+    const inputs = ['actions-count','res-count','seat-count'].map(el);
+    const valid = input => input.value !== '' && input.validity.valid;
+    const [actions,resolutions,seats] = inputs.map(input => input.valueAsNumber);
+    const a = actions*10, r = resolutions*200;
+    const error = 'Enter a whole number from 0 to 1 billion.';
+    el('cost-actions').textContent = valid(inputs[0]) ? 'Actions · '+usd(a) : error;
+    el('cost-res').textContent = valid(inputs[1]) ? 'Resolutions · '+usd(r) : error;
+    el('cost-gap').textContent = !inputs.slice(0,2).every(valid) ? 'Check both customer inputs.' :
+      a===r ? 'The customer options cost the same.' :
+      (a<r?'Action':'Resolution')+' billing costs '+usd(Math.abs(a-r))+' less.';
+    el('cost-seats').textContent = !valid(inputs[2]) ? error : !valid(inputs[0]) ? 'Check the action count.' :
+      seats===0 ? 'No employee seats selected.' : 'Employee workload · '+usd(a+seats*500);
+  }
+  el('sfx-meter').addEventListener('input',refresh);
+  refresh();
+})();
+</script>
 
 ## What does Agentforce pay-per-resolution mean?
 {: #what-pay-per-resolution-means}
 
-Agentforce pay-per-resolution draws Flex Credits for qualifying outcomes. The payment unit is still a Flex Credit. The event that consumes credits changes from an action to a billable resolution.
+Salesforce charges Flex Credits for each qualifying resolution window. A conversation can end without a billable resolution. The **Conversations** SKU has a separate meter.
 
-Salesforce began rolling out the option for eligible Winter ’27 Service Agent orgs the week of November 9, 2026. The December 2 rate card lists 400 credits per production Help Agent resolution and 0 in sandbox. Standard and custom actions are 20 credits in production and 16 in sandbox. At US$500 per 100,000 credits, the production equivalents are US$2 per resolution and US$0.10 per standard or custom action. Salesforce also lists a US$2 **Conversations** SKU, which meters a different event. [Winter ’27 release notes][release] · [December 2 rate card][rate-card] · [Agentforce pricing](https://www.salesforce.com/agentforce/pricing/) · [Salesforce Help metering][usage]
+| Production unit | Credits | USD list cost |
+| --- | ---: | ---: |
+| Standard or custom action | 20 | $0.10 |
+| Help Agent resolution | 400 | $2.00 |
+
+The list rate is $500 for 100,000 credits. Sandbox rates differ. Confirm which billing options your order form allows.
+
+[December 2 rate card][rate-card] · [Agentforce pricing](https://www.salesforce.com/agentforce/pricing/) · [Salesforce Help metering][usage]
 
 Use the same audience, channel, time period, and workload in every eligible scenario. An employee seat quote and a public customer chat quote can both belong in one budget. Each covers a different workload. [Salesforce usage and billing][models] · [Agentforce Self-Service billing models][self-service]
 
 ## Why are Agentforce billing costs hard to compare?
 {: #why-costs-are-hard-to-compare}
 
-Action billing counts executions, resolution billing counts qualifying windows, and seat licensing counts eligible users. A defensible comparison starts with a separate quantity for each meter and the costs each quote covers.
+Count each meter separately. A session total alone cannot tell you what Salesforce will charge.
 
 | Cause | How to confirm | Fix |
 | --- | --- | --- |
@@ -101,7 +155,9 @@ The public Flex Credit Pricing Calculator exposes action and seat inputs. A live
 
 Multiply billable resolutions by the credits per resolution and the price per credit. Compare that total with billed action volume and any eligible seat quote. Apply the credit allowance and fixed charges separately to each scenario.
 
-### Bad pattern
+In the example, 6,000 billable resolutions cost as much as 120,000 standard actions. Across 10,000 chats, the break-even point is **12 actions per chat**.
+
+### Why counting chats gives the wrong answer
 
 ```apex
 Decimal monthlyCost = monthlySessions * 2;
@@ -109,7 +165,7 @@ Decimal monthlyCost = monthlySessions * 2;
 
 For 10,000 chats, that gives US$20,000 even if only 6,000 resolution windows qualify. Counting actions only on resolved chats makes the opposite mistake under action billing.
 
-### Fixed pattern
+### Spreadsheet for contract rates
 
 Paste this tab-separated block into cell A1 of a spreadsheet. Replace the sample values with one month of your own usage. The seat row is an illustration for a separate, eligible employee workload with the same action volume. Use N/A for that SKU in a customer chat comparison.
 
@@ -122,9 +178,7 @@ Employee hybrid seats	20000	20	0	0.005	=200*5	0	=B4*C4	=F4+G4+MAX(0,H4-D4)*E4
 
 Enter total monthly action executions in B2. If your quote has multiple action types, multiply each type by its own credit rate and sum the credits. Enter that sum in B2 and set C2 to `1`. Use the same approach for metered employee usage. For a seat SKU with unmetered coverage, enter only usage that falls outside that coverage and is actually charged in Flex Credits. Enter seat count times seat price in the fixed column. [Agentforce pricing][pricing] · [Salesforce Help metering][usage]
 
-The sample customer workload has 10,000 chats and averages two standard actions per chat. Action billing draws 400,000 credits and costs **US$2,000**. The 6,000 billable resolution windows draw 2.4 million credits and cost **US$12,000**. In the separate employee example, 200 seats add US$1,000 to US$2,000 in metered actions, for **US$3,000**. The examples use USD list pricing and no prepaid commitments.
-
-At these rates, one resolution costs the same as 20 standard production actions. With 0.60 billable resolutions per incoming session, the two meters tie at 12 actions per incoming session. Resolution billing costs less above that action average if allowances, fixed charges, and other costs are equal. Use billable windows per session in this calculation, including additional windows from long interactions. [December 2 rate card][rate-card] · [Agentforce pricing][pricing]
+### Calculate the same costs in Apex
 
 For an Apex estimate, save the next two classes and their metadata using the paths in the solution kit. The calculator accepts total credits and returns a monthly scenario total. Include the monthly share of committed or prepaid spend in `fixedCost` when comparing total cost. For an incremental estimate, use the spend and allowance still available for the workload.
 

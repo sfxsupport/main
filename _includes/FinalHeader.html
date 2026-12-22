@@ -307,7 +307,7 @@
 
   @media (max-width: 1024px) {
     .sfx-nav, .sfx-krrish-link, .sfx-btn-contact { display: none !important; }
-    .sfx-mob-toggle { display: block !important; }
+    .sfx-mob-toggle { display: block !important; min-width:52px; min-height:44px; }
     .sfx-header { top: 10px; width: calc(100% - 1.5rem); }
     body.sfx-light-header .sfx-header { padding: 0 18px !important; }
   }
@@ -452,7 +452,7 @@
     </a>
     <a href="/contact/" class="sfx-btn-contact">Contact</a>
     <button class="sfx-mob-toggle" onclick="sfxToggleMob()" aria-label="Menu">
-      <i class="bi bi-list"></i>
+      <span style="font-size:16px">Menu</span>
     </button>
   </div>
 
@@ -461,7 +461,7 @@
 <!-- ══ MOBILE MENU ══ -->
 <div id="sfx-mob-menu">
   <button class="sfx-mob-close" onclick="sfxToggleMob()" aria-label="Close menu">
-    <i class="bi bi-x"></i>
+    <span style="font-size:16px">Close</span>
   </button>
 
   <a href="/" class="sfx-mob-link">Home</a>

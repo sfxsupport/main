@@ -36,12 +36,16 @@
         if (!next || !targets(next)[0]) throw Error('A loop is missing its For Each connector. Check the Flow version.');
         loops.push({name, first:targets(next)[0], exit:exit && targets(exit)[0]});
       }
-      for (const target of edges) {
+      // Reverse walks may return through an inner loop's exit, but must
+      // never re-enter this loop via an enclosing loop's next iteration.
+      const after = child(el,'noMoreValuesConnector');
+      const reverse = type === 'loops' ? (after ? targets(after) : []) : edges;
+      for (const target of reverse) {
         if (!back.has(target)) back.set(target, []);
         back.get(target).push(name);
       }
     }
-    if (!nodes.size && !child(root,'start') && !child(root,'processType')) throw Error(invalid);
+    if (!nodes.size && !child(root,'screens') && !child(root,'assignments') && !child(root,'actionCalls')) throw Error(invalid);
     if (nodes.size > 5000 || loops.length > 150) throw Error('This diagram exceeds the checker’s size limit.');
     for (const loop of loops) {
       // Intersect elements reachable from For Each with those that can return
@@ -122,8 +126,8 @@
       if (id === readId) show(check(xml), false);
     } catch (e) {
       if (id !== readId) return;
-      render(check(example), true);
-      byId('issue').textContent = (e.name === 'Error' ? e.message : 'Could not read this file.') + ' Showing the example.';
+      byId('save').disabled = false;
+      byId('issue').textContent = (e.name === 'Error' ? e.message : 'Could not read this file.') + ' Previous report unchanged.';
     }
   }
   byId('choose').onclick = () => byId('flow-file').click();
@@ -147,7 +151,7 @@
     e.preventDefault();
     if (send.disabled) return;
     const name = byId('buyer').value.trim(), email = byId('reply').value.trim();
-    if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
       status.textContent = 'Add your name and a valid email address.';
       return;
     }
@@ -159,6 +163,7 @@
       message:['Quote requested for one Salesforce Flow.', details, summary].filter(Boolean).join('\n'),
       website:byId('website').value, pagePath:location.pathname,
       utmSource:params.get('utm_source'), utmMedium:params.get('utm_medium'), utmCampaign:params.get('utm_campaign'),
+      gclid:params.get('gclid'), utmTerm:params.get('utm_term'), utmContent:params.get('utm_content'),
       referrer:document.referrer ? new URL(document.referrer).origin : ''
     };
     if (location.hostname !== 'sfxsupport.com' && location.hostname !== 'www.sfxsupport.com') {

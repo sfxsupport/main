@@ -32,13 +32,13 @@ answer: "Choose one Salesforce Flow metadata file to find Get Records and record
     </section>
     <section class="c-card" id="report" tabindex="-1" aria-labelledby="result-title">
       <div class="c-eyebrow" id="mode">Example · Case follow-up</div>
-      <h2 id="result-title">2 elements to review</h2>
+      <h2 id="result-title">2 loop findings</h2>
       <p id="counts">1 loop · 1 query · 1 write</p>
       <div id="findings">
         <div class="finding"><b>Get Records</b>Each_Case → Find_Owner</div>
         <div class="finding"><b>Update Records</b>Each_Case → Save_Case</div>
       </div>
-      <p id="note">Look up owners before the loop. Collect changed cases and update them after the loop.</p>
+      <p id="note">Check if one query before the loop can supply all the records. Collect changes and test one collection write after the loop.</p>
       <div class="c-actions">
         <button type="button" id="save" class="c-btn c-btn--g" disabled>Save report</button>
         <a href="#enquire" class="c-btn c-btn--w">Get a fixed quote ↓</a>

@@ -13,8 +13,8 @@ permalink: /services/
   <div class="campaign-shell svc-hero">
     <div class="hero__copy reveal">
       <p class="eyebrow"><span></span> Salesforce development &amp; support</p>
-      <h1>Salesforce fixes and automations, delivered with AI. <em>Fixed scope, fixed quote.</em></h1>
-      <p class="hero__lead">A failing Flow, an Apex error, an LWC or integration that won't behave, or an automation you need built? Tell us the problem. You get a written scope and a fixed quote before any work starts.</p>
+      <h1>Salesforce fixes and automation. <em>Get a fixed quote.</em></h1>
+      <p class="hero__lead">Your case import fails halfway through. A Salesforce integration creates duplicate records. Bring us one issue and we’ll agree on a test that proves the fix.</p>
       <div class="hero__actions">
         <a class="button button--primary button--large" href="#enquire" data-cta="hero_discuss">Discuss your Salesforce project <span aria-hidden="true">→</span></a>
         <a class="button button--whatsapp button--large" href="https://wa.me/919414849173?text={{ page.whatsapp_text | default: 'Hi, I saw the SFX Salesforce services page. I need help with: ' | url_encode }}" target="_blank" rel="noopener" data-cta="hero_whatsapp">WhatsApp us</a>
@@ -44,7 +44,7 @@ permalink: /services/
         <p>One defined Apex, Flow, LWC or integration problem. We find the cause, agree the fix with you, test it and hand it over.</p>
         <p class="svc-card__meta">Typically a few working days, agreed in the scope</p>
       <a class="svc-card__cta" href="#enquire" data-need="Fix an Apex, Flow, LWC or integration issue" data-cta="sprint_issue_fix_sprint">Get a quote for a fix <span aria-hidden="true">&rarr;</span></a>
-        <a class="svc-card__cta" href="/services/salesforce-flow-checker/" data-cta="flow_check">Check a Flow for queries and writes in loops &rarr;</a>
+        <a class="svc-card__cta" href="/services/salesforce-flow-checker/" data-cta="flow_check">Check your Flow for loop risks&nbsp;&rarr;</a>
       </article>
       <article class="svc-card reveal" id="automation-sprint">
         <h3>Automation Sprint</h3>
@@ -74,16 +74,35 @@ permalink: /services/
   </div>
 </section>
 
-<section class="section" id="ai-services">
+<section class="section" id="work">
   <div class="campaign-shell">
     <div class="section-heading reveal">
-      <p class="eyebrow"><span></span> AI services</p>
-      <h2>Salesforce + AI builds</h2>
-      <p>Each service has its own page with what we build, how, and the questions clients ask.</p>
+      <p class="eyebrow"><span></span> Our technical work</p>
+      <h2>Things we've built</h2>
+      <p>These are our own products and tools, not client projects. They show how we build.</p>
     </div>
     <div class="ai-proof__grid">
-      {% assign svc_pages = site.pages | where_exp: "s", "s.service" | sort: "service_order" %}{% for s in svc_pages %}<a class="ai-tool reveal" href="{{ s.url }}" data-cta="ai_service_link"><strong>{{ s.service.name }}</strong><span>{{ s.service.card }}</span></a>
-      {% endfor %}
+      <a class="ai-tool reveal" href="/debug-log-analyzer/" data-cta="work_debug_log"><strong>Debug Log Analyzer</strong><span>Captures Apex debug logs and uses AI to explain what went wrong: SOQL in loops, limits, slow transactions.</span></a>
+      <a class="ai-tool reveal" href="/chatbot/" data-cta="work_ask_krrish"><strong>Ask Krrish</strong><span>A Salesforce assistant on sfxsupport.com that answers Apex, Flow, LWC and architecture questions.</span></a>
+      <a class="ai-tool reveal" href="https://forge.sfxsupport.com/" target="_blank" rel="noopener" data-cta="work_forge"><strong>SFX Forge</strong><span>Apex practice that runs your code against a real Salesforce org and checks it with tests.</span></a>
+      <a class="ai-tool reveal" href="https://safarsync.com/" data-cta="work_travel_manager"><strong>SFX Travel Manager</strong><span>A paid product we built and support for travel agencies: bookings, duties, invoices and an AI assistant.</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="team">
+  <div class="campaign-shell svc-team">
+    <div class="section-heading svc-team__copy reveal">
+      <p class="eyebrow"><span></span> Who you work with</p>
+      <h2>A founder on every project</h2>
+      <p>SFX is led by founder <a href="https://www.linkedin.com/in/abhay-nama-0739793a7/" target="_blank" rel="noopener" data-cta="founder_linkedin_abhay">Abhay Nama</a>. He writes the scope, speaks with you directly and reviews the team’s work before handover.</p>
+      <p>Based in Jaipur? See <a href="/salesforce-ai-company-jaipur/" data-cta="services_jaipur_link">our Salesforce + AI team in Jaipur</a>.</p>
+      <!-- TODO: add Abhay's photo (assets/images/campaign/abhay.webp exists), years of Salesforce experience and certifications. -->
+    </div>
+    <div class="svc-dev reveal">
+      <h3>Are you a Salesforce developer?</h3>
+      <p>We're building a small roster of developers for paid project work. Work isn't guaranteed; when a project matches your skills, we contact you with a written task, amount and deadline.</p>
+      <a class="button button--secondary" href="https://wa.me/919414849173?text=Hi%2C%20I%27m%20a%20Salesforce%20developer%20and%20want%20to%20join%20the%20SFX%20project%20roster.%20My%20skills%3A%20%0AExperience%3A%20%0AHours%20per%20week%3A%20" target="_blank" rel="noopener" data-cta="roster_whatsapp">Join the project roster</a>
     </div>
   </div>
 </section>
@@ -118,6 +137,26 @@ permalink: /services/
   </div>
 </section>
 
+<section class="section" id="ai-services">
+  <div class="campaign-shell">
+    <div class="section-heading reveal">
+      <p class="eyebrow"><span></span> AI services</p>
+      <h2>Salesforce + AI builds</h2>
+      <p>Need more than a fix? Choose the closest project.</p>
+    </div>
+    <style>
+      #ai-services .build-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+      #ai-services .build-list a{padding:14px 0;min-height:48px;display:flex;justify-content:space-between;align-items:center;gap:12px;color:#ededed;font-size:17px;border-bottom:1px solid #363636}
+      #ai-services .build-list a:hover{text-decoration:underline}
+      @media(max-width:690px){#ai-services .build-list{grid-template-columns:1fr}}
+    </style>
+    <div class="build-list">
+      {% assign svc_pages = site.pages | where_exp: "s", "s.service" | sort: "service_order" %}{% for s in svc_pages %}<a class="reveal" href="{{ s.url }}" data-cta="ai_service_link">{{ s.service.name }}<span aria-hidden="true">&rarr;</span></a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
 <section class="section ai-first" id="ai">
   <div class="campaign-shell">
     <div class="section-heading reveal">
@@ -144,39 +183,6 @@ permalink: /services/
           <li>Works in a sandbox, not straight in production</li>
         </ul>
       </div>
-    </div>
-  </div>
-</section>
-
-<section class="section" id="work">
-  <div class="campaign-shell">
-    <div class="section-heading reveal">
-      <p class="eyebrow"><span></span> Our technical work</p>
-      <h2>Things we've built</h2>
-      <p>These are our own products and tools, not client projects. They show how we build.</p>
-    </div>
-    <div class="ai-proof__grid">
-      <a class="ai-tool reveal" href="/debug-log-analyzer/" data-cta="work_debug_log"><strong>Debug Log Analyzer</strong><span>Captures Apex debug logs and uses AI to explain what went wrong: SOQL in loops, limits, slow transactions.</span></a>
-      <a class="ai-tool reveal" href="/chatbot/" data-cta="work_ask_krrish"><strong>Ask Krrish</strong><span>A Salesforce assistant on sfxsupport.com that answers Apex, Flow, LWC and architecture questions.</span></a>
-      <a class="ai-tool reveal" href="https://forge.sfxsupport.com/" target="_blank" rel="noopener" data-cta="work_forge"><strong>SFX Forge</strong><span>Apex practice that runs your code against a real Salesforce org and checks it with tests.</span></a>
-      <a class="ai-tool reveal" href="https://safarsync.com/" data-cta="work_travel_manager"><strong>SFX Travel Manager</strong><span>A paid product we built and support for travel agencies: bookings, duties, invoices and an AI assistant.</span></a>
-    </div>
-  </div>
-</section>
-
-<section class="section" id="team">
-  <div class="campaign-shell svc-team">
-    <div class="section-heading svc-team__copy reveal">
-      <p class="eyebrow"><span></span> Who you work with</p>
-      <h2>A founder on every project</h2>
-      <p>SFX is led by founder <a href="https://www.linkedin.com/in/abhay-nama-0739793a7/" target="_blank" rel="noopener" data-cta="founder_linkedin_abhay">Abhay Nama</a>. Delivery is done by a small team of Salesforce developers, with the founder reviewing every piece of work. A founder writes every scope, talks to you directly and reviews every delivery before handover.</p>
-      <p>Based in Jaipur? See <a href="/salesforce-ai-company-jaipur/" data-cta="services_jaipur_link">our Salesforce + AI team in Jaipur</a>.</p>
-      <!-- TODO: add Abhay's photo (assets/images/campaign/abhay.webp exists), years of Salesforce experience and certifications. -->
-    </div>
-    <div class="svc-dev reveal">
-      <h3>Are you a Salesforce developer?</h3>
-      <p>We're building a small roster of developers for paid project work. Work isn't guaranteed; when a project matches your skills, we contact you with a written task, amount and deadline.</p>
-      <a class="button button--secondary" href="https://wa.me/919414849173?text=Hi%2C%20I%27m%20a%20Salesforce%20developer%20and%20want%20to%20join%20the%20SFX%20project%20roster.%20My%20skills%3A%20%0AExperience%3A%20%0AHours%20per%20week%3A%20" target="_blank" rel="noopener" data-cta="roster_whatsapp">Join the project roster</a>
     </div>
   </div>
 </section>
