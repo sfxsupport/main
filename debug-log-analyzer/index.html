@@ -9,7 +9,7 @@ permalink: /debug-log-analyzer/
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Salesforce Debug Log Analyzer · SFX Support</title>
   <link rel="canonical" href="https://sfxsupport.com/debug-log-analyzer/">
-  <meta name="description" content="The fastest way to debug Salesforce Apex code. Enable logs, capture automatically, analyze with AI. Built by SFX Support, the Salesforce + AI specialists."/>
+  <meta name="description" content="Check a Salesforce debug log for fatal errors, exceptions and SOQL events. Find the first matching line in your browser before signing in.">
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>{% include fonts-inline.html %}
@@ -41,45 +41,20 @@ permalink: /debug-log-analyzer/
     html, body { height: 100%; }
     body {
       font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-      background: var(--bg);
+      background: #000;
       color: var(--t);
       -webkit-font-smoothing: antialiased;
-      overflow: hidden;
-    }
-
-    /* ── NOISE TEXTURE ── */
-    body::before {
-      content: '';
-      position: fixed; inset: 0; z-index: 0;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
-      background-size: 200px 200px;
-      pointer-events: none;
-      opacity: 0.4;
-    }
-
-    /* ── AMBIENT GLOWS ── */
-    .glow { position: fixed; border-radius: 50%; pointer-events: none; filter: blur(80px); z-index: 0; }
-    .glow-1 { top: -20vh; left: -10vw;  width: 60vw; height: 60vw; background: radial-gradient(circle, rgba(var(--blue),0.07) 0%, transparent 70%); }
-    .glow-2 { bottom: -20vh; right: -10vw; width: 55vw; height: 55vw; background: radial-gradient(circle, rgba(var(--pur),0.06) 0%, transparent 70%); }
-    .glow-3 { top: 30vh; right: 5vw;  width: 30vw; height: 30vw; background: radial-gradient(circle, rgba(var(--red),0.04) 0%, transparent 70%); }
-
-    /* ── GRID LINES ── */
-    .grid-bg {
-      position: fixed; inset: 0; z-index: 0; pointer-events: none;
-      background-image:
-        linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px);
-      background-size: 48px 48px;
+      overflow: auto;
     }
 
     /* ── LAYOUT ── */
-    #root { position: relative; z-index: 1; height: 100vh; display: flex; flex-direction: column; }
+    #root { position: relative; z-index: 1; min-height: 100vh; display: flex; flex-direction: column; }
 
     /* ── TOP NAV ── */
     nav {
       display: flex; align-items: center; justify-content: space-between;
       padding: 0 28px; height: 56px; flex-shrink: 0;
-      background: rgba(8,10,18,0.8);
+      background: #0d0d0d;
       backdrop-filter: blur(24px) saturate(1.4);
       border-bottom: 1px solid var(--b3);
       box-shadow: var(--elev1);
@@ -96,7 +71,7 @@ permalink: /debug-log-analyzer/
       box-shadow: 0 0 16px rgba(var(--blue),0.3);
     }
     .nav-name { margin: 0; font-size: 14px; font-weight: 600; color: var(--t); letter-spacing: -0.01em; }
-    .nav-tag  { font-size: 10px; color: var(--t3); background: var(--bg3); border: 1px solid var(--b); border-radius: 20px; padding: 2px 8px; font-weight: 500; }
+
 
     .nav-right { display: flex; align-items: center; gap: 10px; }
     #user-chip {
@@ -120,35 +95,27 @@ permalink: /debug-log-analyzer/
     @keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
     @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
 
-    /* ── LANDING (not authed) ── */
-    #landing {
-      flex: 1; display: flex; flex-direction: column;
-      align-items: center; justify-content: center;
-      padding: 40px 24px; text-align: center;
-      animation: fadeUp 0.5s ease both;
-      gap: 0;
-    }
-
-    /* Sign in card — MD dp4 surface */
-    .signin-card {
-      background: var(--bg4);
-      border: 1px solid var(--b);
-      border-radius: 24px;
-      padding: 36px 32px;
-      width: 100%; max-width: 380px;
-      position: relative; overflow: hidden;
-      box-shadow: var(--elev3);
-    }
-    .signin-card::before {
-      content: '';
-      position: absolute; inset: 0;
-      border-radius: 24px;
-      background: linear-gradient(135deg, rgba(var(--blue),0.07) 0%, rgba(var(--pur),0.05) 50%, transparent 100%);
-      pointer-events: none;
-    }
-    .signin-card-title { font-size: 16px; font-weight: 600; color: var(--t); margin-bottom: 8px; letter-spacing: -0.01em; }
-    .signin-card-sub   { font-size: 13px; color: var(--t2); margin-bottom: 24px; line-height: 1.65; }
-
+    #landing { display:flex; flex-direction:column; align-items:center; padding:clamp(24px,6vh,70px) 18px 40px; }
+    .desk {width:100%; max-width:740px; color:#ededed; font-size:16px; line-height:1.6;}
+    .desk h1 { font-size:clamp(30px,4.2vw,44px);line-height:1.15;letter-spacing:-.035em; }
+    .desk h2 { font-size:20px;line-height:1.35;letter-spacing:-.02em; }
+    .desk p { margin:10px 0 18px; color:#d4d4d8; }
+    .desk a { color:#fbbf54; text-underline-offset:3px; }
+    .panel {padding:clamp(16px,3vw,26px);margin:24px 0;background:#0d0d0d;border:1px solid #303030;border-radius:15px;}
+    .group {display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+    .desk .small {font-size:14px;color:#bdbdc5;margin:12px 0 0;}
+    .group button {font:inherit;font-weight:600;font-size:16px;min-height:44px;padding:9px 15px;border-radius:9px;cursor:pointer;color:#ededed;background:#202020;border:1px solid #595959;}
+    .group #pick {color:#15100a;background:#fbbf54;border-color:#fbbf54;}
+    .group button:hover {filter:brightness(1.15)}
+    .desk :focus-visible {outline:3px solid #fbbf54;outline-offset:4px;}
+    #results {margin:18px 0;border-bottom:1px solid #333;padding-bottom:16px;overflow-wrap:anywhere;}
+    #hit {display:block;font-size:18px;margin:4px 0;color:#ffb59a;}
+    #mode {color:#bbb;font-size:14px;}
+    .desk summary {cursor:pointer;color:#ddd;font-size:15px;}
+    .desk pre {margin-top:12px;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;color:#c6c6cd}
+    .desk .google-btn {font-size:16px;max-width:340px;padding:12px;}
+    .nav-home,#logout-btn,#user-chip {font-size:14px;color:#c8c8c8}
+    @media(max-width:480px){.nav-home {display:none}.desk .group button{padding:9px 12px;font-size:15px}}
     .google-btn {
       width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px;
       background: rgba(255,255,255,0.95); color: #1a1a1a; border: none; border-radius: 14px;
@@ -171,10 +138,6 @@ permalink: /debug-log-analyzer/
     .google-btn.loading .spinner { display: block; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    .signin-note { font-size: 10.5px; color: var(--t3); text-align: center; margin-top: 14px; line-height: 1.5; }
-    .signin-note a { color: var(--t2); text-decoration: none; }
-    .signin-note a:hover { color: var(--t); }
-
     /* ── APP FRAME (authed) — full viewport, no outer nav ── */
     #app-frame {
       display: none; position: fixed; inset: 0; z-index: 10;
@@ -184,43 +147,24 @@ permalink: /debug-log-analyzer/
       background: #131314;
     }
 
-    /* ── LOADING STATE ── */
-    #loading-state {
-      display: none; flex: 1; align-items: center; justify-content: center;
-      flex-direction: column; gap: 14px;
-    }
-    .loader-ring {
-      width: 36px; height: 36px;
-      border: 2px solid var(--b);
-      border-top-color: rgba(var(--blue),0.8);
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-    }
-    .loader-text { font-size: 12px; color: var(--t3); }
-
     /* ── ERROR TOAST ── */
     #error-toast {
       display: none; position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
       background: rgba(234,67,53,0.12); border: 1px solid rgba(234,67,53,0.3);
       color: #ff8080; border-radius: 10px; padding: 10px 20px;
-      font-size: 12px; z-index: 999; white-space: nowrap;
+      font-size: 14px; z-index: 999; width:min(420px,90%);
       animation: fadeUp 0.3s ease;
     }
 
     @media (max-width: 640px) {
       nav { padding: 0 16px; }
-      .landing-title { font-size: clamp(2rem, 10vw, 2.8rem); }
-      .feature-pills { gap: 6px; }
-      .signin-card { padding: 24px 20px; }
+
+
+
     }
   </style>
 </head>
 <body>
-
-<div class="glow glow-1"></div>
-<div class="glow glow-2"></div>
-<div class="glow glow-3"></div>
-<div class="grid-bg"></div>
 
 <div id="root">
 
@@ -233,9 +177,9 @@ permalink: /debug-log-analyzer/
             <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/>
           </svg>
         </div>
-        <h1 class="nav-name">Debug Log Analyzer</h1>
+        <span class="nav-name">SFX Support</span>
       </a>
-      <span class="nav-tag">by SFXSupport</span>
+
     </div>
     <div class="nav-right">
       <div id="user-chip">
@@ -243,32 +187,36 @@ permalink: /debug-log-analyzer/
         <span id="user-name"></span>
       </div>
       <button id="logout-btn" style="display:none">Sign out</button>
-      <a href="/" class="nav-home">← sfxsupport.com</a>
+      <a href="/services/" class="nav-home">Salesforce services</a>
     </div>
   </nav>
 
-  <!-- ── LOADING ── -->
-  <div id="loading-state" style="display:flex">
-    <div class="loader-ring"></div>
-    <span class="loader-text">Loading…</span>
-  </div>
-
-  <!-- ── LANDING (not authed) ── -->
-  <div id="landing" style="display:none">
-    <div class="signin-card">
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px;">
-        <div class="nav-spark" style="width:36px;height:36px;border-radius:10px;">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg>
+  <main id="landing">
+    <div class="desk">
+      <h1>Salesforce Debug Log Analyzer</h1>
+      <p>Find the first fatal error in an Apex log. Get the file line number and a count of SOQL query starts across the log.</p>
+      <section class="panel" aria-labelledby="quick-title">
+        <h2 id="quick-title">Quick check without sign-in</h2>
+        <div id="results" role="status">
+          <span id="mode">Sample · synthetic Apex log</span>
+          <strong id="hit">Fatal error on log line 4</strong>
+          <span id="counts">1 fatal error · 1 exception event · 1 SOQL start</span>
         </div>
-        <div>
-          <div style="font-size:15px;font-weight:700;color:var(--t);letter-spacing:-0.02em;">Debug Log Analyzer</div>
-          <div style="font-size:11px;color:var(--t3);">by SFX Support</div>
+        <div class="group">
+          <input hidden type="file" id="logfile" accept=".log,.txt,text/plain" aria-label="Choose a debug log">
+          <button type="button" id="pick">Choose a log</button>
+          <button type="button" id="sample">Run sample</button>
         </div>
-      </div>
-      <div class="signin-card-title">Sign in to continue</div>
-      <div class="signin-card-sub">No setup needed. Sign in with Google to start.</div>
-
-      <button class="google-btn" id="sign-in-btn">
+        <p class="small">Use a redacted .log or .txt file up to 10 MiB. This check reads it in this tab without uploading or saving it. Counts cover only events in the file.</p>
+        <details style="margin-top:12px"><summary>See the four sample lines</summary><pre id="example">09:00:00.000 (1)|SOQL_EXECUTE_BEGIN|[7]|Aggregations:0|SELECT Id FROM Account
+09:00:00.001 (2)|SOQL_EXECUTE_END|[7]|Rows:0
+09:00:00.002 (3)|EXCEPTION_THROWN|[8]|System.ListException: List index out of bounds: 0
+09:00:00.003 (4)|FATAL_ERROR|System.ListException: List index out of bounds: 0</pre>
+        <p class="small">The query returned no rows. Check that the list has a record before reading its first item. Log line 4 is a file position. The exception on line 3 points to Apex line 8.</p></details>
+      </section>
+      <h2>Inspect the full trace</h2>
+      <p>Use the signed-in analyzer to group repeated SOQL queries and explore the execution timeline.</p>
+      <button type="button" class="google-btn" id="sign-in-btn" disabled>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
           <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
@@ -279,13 +227,62 @@ permalink: /debug-log-analyzer/
         <div class="spinner"></div>
       </button>
 
-      <p class="signin-note">
-        By signing in you agree to our
-        <a href="/privacy/">Privacy Policy</a>.
-        No credit card needed.
-      </p>
+      <div id="login-status" role="status"></div>
+      <p class="small">Google sign-in supplies your account ID and profile. The app stores your ID and display name or email in this browser. AI features can send log context to a server. Remove sensitive data first. <a href="/privacy/">Extension privacy policy</a></p>
+      <p style="margin-top:22px">Need help fixing the cause? <a href="/services/">Request a paid Apex review</a>.</p>
     </div>
-  </div>
+  </main>
+  <script>
+    (() => {
+      const el = id => document.getElementById(id);
+      let run = 0;
+      function display(mode, hit, counts) {
+        el('mode').textContent = mode;
+        el('hit').textContent = hit;
+        el('counts').textContent = counts;
+      }
+      function check(text, mode) {
+        let fatal = 0, thrown = 0, queries = 0, firstFatal = 0, firstThrown = 0, line = 0;
+        const marker = /^\s*\d{1,2}:\d{2}:\d{2}(?:\.\d+)?\s*(?:\(\d+\))?\|(FATAL_ERROR|EXCEPTION_THROWN|SOQL_EXECUTE_BEGIN)(?:\||$)/;
+        for (const row of text.matchAll(/[^\r\n]*(?:\r\n|\n|\r|$)/g)) {
+          line++;
+          const match = marker.exec(row[0].trimEnd());
+          if (!match) continue;
+          if (match[1] === 'FATAL_ERROR') { fatal++; if (!firstFatal) firstFatal = line; }
+          else if (match[1] === 'EXCEPTION_THROWN') { thrown++; if (!firstThrown) firstThrown = line; }
+          else queries++;
+        }
+        const hit = fatal ? 'Fatal error on log line ' + firstFatal : thrown ?
+          'Exception on log line ' + firstThrown + ' (may be caught)' : 'No fatal or exception events found';
+        const amount = (n, unit) => n + ' ' + unit + (n === 1 ? '' : 's');
+        display(mode, hit, [amount(fatal,'fatal error'),amount(thrown,'exception event'),amount(queries,'SOQL start')].join(' · '));
+      }
+      setTimeout(() => {
+        const button = el('sign-in-btn');
+        if (button.disabled && !button.classList.contains('loading')) {
+          el('login-status').textContent = 'Google sign-in is still loading. The quick check works independently.';
+        }
+      }, 8000);
+      el('pick').onclick = () => el('logfile').click();
+      el('sample').onclick = () => { run++; check(el('example').textContent, 'Sample · synthetic Apex log'); };
+      el('logfile').onchange = async event => {
+        const file = event.target.files[0];
+        if (!file) return;
+        event.target.value = '';
+        const current = ++run;
+        if (!/\.(txt|log)$/i.test(file.name) || file.size > 10485760 || file.size === 0) {
+          display('Quick check', 'Choose a nonempty .log or .txt file up to 10 MiB.', ''); return;
+        }
+        display('Your log','Reading…','');
+        try {
+          const text = await file.text();
+          if (run === current) check(text, 'Your log · local check');
+        } catch {
+          if (run === current) display('Quick check','Could not read this file. Try a plain text export.', '');
+        }
+      };
+    })();
+  </script>
 
   <!-- ── APP (authed) ── -->
   <div id="app-frame">
@@ -316,7 +313,7 @@ permalink: /debug-log-analyzer/
   provider.setCustomParameters({ prompt: "select_account" });
 
   // ── Elements ──
-  const loadingEl  = document.getElementById('loading-state');
+
   const landingEl  = document.getElementById('landing');
   const appFrameEl = document.getElementById('app-frame');
   const signInBtn  = document.getElementById('sign-in-btn');
@@ -347,17 +344,9 @@ permalink: /debug-log-analyzer/
     send();
   }
 
-  // Fallback: if Firebase takes too long, show sign-in after 3s
-  setTimeout(() => {
-    if (loadingEl.style.display !== 'none') {
-      loadingEl.style.display = 'none';
-      landingEl.style.display = 'flex';
-    }
-  }, 3000);
-
   // ── Auth state ──
   onAuthStateChanged(auth, (user) => {
-    loadingEl.style.display = 'none';
+
 
     if (user) {
       // Full-screen app — hide outer nav so there's only one UI layer
@@ -382,6 +371,8 @@ permalink: /debug-log-analyzer/
   });
 
   // ── Sign in ──
+  document.getElementById('login-status').textContent = '';
+  signInBtn.disabled = false;
   signInBtn.addEventListener('click', async () => {
     signInBtn.classList.add('loading');
     signInBtn.disabled = true;
