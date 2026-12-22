@@ -59,7 +59,7 @@ answer: "Choose one Salesforce Flow metadata file to find Get Records and record
       <textarea id="impact" rows="2" maxlength="600" placeholder="Example: Case imports fail at 100 records."></textarea>
       <label hidden>Website<input id="website" tabindex="-1" autocomplete="off"></label>
       <label id="attach" hidden><input id="share" type="checkbox"> Include counts only <span id="summary"></span></label>
-      <small>Only the details you submit go to the SFX leads inbox. Leave out passwords and customer data. <a href="/privacy/">Privacy policy</a></small>
+      <small>SFX saves your entries, any counts you choose to share, the page, referring site and available campaign or ad IDs. Your file stays local. Omit passwords and customer data. <a href="/privacy/">Privacy policy</a></small>
       <button class="c-btn c-btn--w" id="send" type="submit" disabled>Request a quote →</button>
       <div role="status" id="status"></div>
     </form>
@@ -67,7 +67,8 @@ answer: "Choose one Salesforce Flow metadata file to find Get Records and record
   <section class="c-sec">
     <h2>How the Salesforce Flow check works</h2>
     <p>The checker follows the For Each connector and looks for Get, Create, Update and Delete Records on paths back to the same loop. It follows decision branches and treats After Last as an exit. Each flagged pair shows a loop and an element to inspect.</p>
-    <p>Salesforce can group operations across Flow interviews. A Create Records step inside one loop can still run once per item. For a write, try building a record collection with Assignment and saving that collection after the loop. For a read, check whether you can fetch the required records once and filter in memory.</p>
+    <p>Salesforce can batch the same step across records that start together. A Create Records step inside one loop can still run once per item.</p>
+    <ul><li>For writes, use Assignment to collect records and save them after the loop.</li><li>For reads, check if you can fetch the records once and filter the collection in memory.</li></ul>
     <h2>What a clean result means</h2>
     <p>The checker examines the saved diagram. It cannot tell which branches run, inspect Apex or subflow internals, or prove a governor limit was hit. Test one record and a realistic batch in a sandbox. Check the resulting values as well as the error log.</p>
     <p>Read <a href="https://help.salesforce.com/s/articleView?id=sf.flow_concepts_bulkification.htm&amp;language=en_US&amp;type=5">Salesforce’s guide to Flow bulkification</a> (checked 22 December 2026) or see <a href="/blog/salesforce-too-many-soql-queries-101/">how to investigate a SOQL 101 error</a>.</p>

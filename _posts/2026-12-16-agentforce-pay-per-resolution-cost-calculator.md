@@ -36,7 +36,7 @@ proficiency: "Intermediate"
 answer: "Compare Agentforce billing options using the same month of workload. Count billable actions across all sessions, count qualifying resolution windows, and price seats only for eligible users. At Salesforce’s USD list rates, a standard production action costs $0.10 and a production Help Agent resolution costs $2. Apply your order-form rates and credit allowance."
 faq:
   - q: "How much does Agentforce pay-per-resolution cost?"
-    a: "One production Help Agent resolution consumes 400 Flex Credits on Salesforce’s December 2, 2026 rate card. At the public rate of US$500 per 100,000 Flex Credits, that equals US$2 per billable resolution."
+    a: "One production Help Agent resolution consumes 400 Flex Credits on Salesforce’s December 15, 2026 rate card. At the public rate of US$500 per 100,000 Flex Credits, that equals US$2 per billable resolution."
   - q: "When is pay-per-resolution cheaper than Agentforce action billing?"
     a: "At list rates, resolution billing costs less when standard or custom actions per session exceed 20 times the billable resolutions per session. At 0.60 billable resolutions per session, the two meters tie at 12 actions per session. Contract allowances and separate charges can move the break-even point."
   - q: "Does the $5 Agentforce User License include unlimited usage?"
@@ -129,9 +129,9 @@ Salesforce charges Flex Credits for each qualifying resolution window. A convers
 | Standard or custom action | 20 | $0.10 |
 | Help Agent resolution | 400 | $2.00 |
 
-The list rate is $500 for 100,000 credits. Sandbox rates differ. Confirm which billing options your order form allows.
+The list rate is $500 for 100,000 credits. In a sandbox, the same action uses 16 credits and the resolution uses zero. Confirm which billing options your order form allows.
 
-[December 2 rate card][rate-card] · [Agentforce pricing](https://www.salesforce.com/agentforce/pricing/) · [Salesforce Help metering][usage]
+[December 15 rate card][rate-card] · [Agentforce pricing](https://www.salesforce.com/agentforce/pricing/) · [Salesforce Help metering][usage]
 
 Use the same audience, channel, time period, and workload in every eligible scenario. An employee seat quote and a public customer chat quote can both belong in one budget. Each covers a different workload. [Salesforce usage and billing][models] · [Agentforce Self-Service billing models][self-service]
 
@@ -298,10 +298,10 @@ These Agentforce errors can interrupt a test of the workload used in your estima
 ## Official sources
 {: #official-sources}
 
-Salesforce’s release notes establish the rollout date. Salesforce Help and the rate card define the billed events and multipliers. Pages checked December 16, 2026.
+Salesforce’s release notes establish the rollout date. Salesforce Help and the rate card define the billed events and multipliers. Help sources checked December 16, 2026. Pricing and the rate card checked December 22, 2026.
 
 - [Winter ’27 Agentforce release notes][release]. The billing entry was added the week of November 9 and updated the week of November 23, 2026.
-- [Flex Credits Rate Card, December 2, 2026][rate-card], [Agentforce pricing][pricing], and [Flex Credit Pricing Calculator][calculator].
+- [Flex Credits Rate Card, December 15, 2026][rate-card], [Agentforce pricing][pricing], and [Flex Credit Pricing Calculator][calculator].
 - [Agentforce and Generative AI Usage and Billing][models] and [Flex Credits Billable Usage Types][usage].
 - [Help Agent billing examples][help-billing], [Self-Service billing models][self-service], and [Digital Wallet usage][wallet].
 
@@ -339,7 +339,7 @@ sf apex run test --target-org cost-dev --class-names AgentforceCostTest \
 ```
 
 [release]: https://help.salesforce.com/s/articleView?id=release-notes.rn_einstein.htm&language=en_US&type=5
-[rate-card]: https://www.salesforce.com/en-us/wp-content/uploads/sites/4/assets/pdf/Flex-Credits-Rate-Card-12.2.2026.pdf
+[rate-card]: https://www.salesforce.com/en-us/wp-content/uploads/sites/4/assets/pdf/agentforce/Flex-Credits-Rate-Card-12.15.2026.pdf
 [pricing]: https://www.salesforce.com/agentforce/pricing/
 [calculator]: https://www.salesforce.com/agentforce/pricing/calculator/
 [models]: https://help.salesforce.com/s/articleView?id=generative_ai_usage.htm&language=en_US&type=5

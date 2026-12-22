@@ -20,21 +20,23 @@
     const root = new DOMParser().parseFromString(xml, 'application/xml').documentElement;
     if (root.localName !== 'Flow' || root.namespaceURI !== 'http://soap.sforce.com/2006/04/metadata'
         || root.getElementsByTagNameNS('*','parsererror').length) throw Error(invalid);
-    const nodes = new Map(), loops = [], back = new Map(), findings = [];
+    const nodes = new Map(), loops = [], back = new Map(), findings = [], skipped = [];
     // Only top-level Flow elements have outgoing connectors in this diagram.
     for (const el of children(root)) {
       const name = child(el, 'name')?.textContent.trim();
       if (!name) continue;
       const type = el.localName;
       const edges = targets(el);
-      if (!edges.length && !kinds.has(type) && type !== 'loops') continue;
+      // A final subflow, screen or action does not need an outgoing edge.
+      if (!edges.length && !kinds.has(type) && type !== 'loops' &&
+          !child(el,'locationX') && !['subflows','screens','assignments','actionCalls','decisions',
+            'customErrors','apexPluginCalls','waits','transforms','collectionProcessors'].includes(type)) continue;
       if (nodes.has(name) || name.length > 255) throw Error(invalid);
       nodes.set(name, {type, edges});
       if (type === 'loops') {
         const next = child(el,'nextValueConnector');
         const exit = child(el,'noMoreValuesConnector');
-        if (!next || !targets(next)[0]) throw Error('A loop is missing its For Each connector. Check the Flow version.');
-        loops.push({name, first:targets(next)[0], exit:exit && targets(exit)[0]});
+        loops.push({name, first:next && targets(next)[0], exit:exit && targets(exit)[0]});
       }
       // Reverse walks may return through an inner loop's exit, but must
       // never re-enter this loop via an enclosing loop's next iteration.
@@ -45,7 +47,7 @@
         back.get(target).push(name);
       }
     }
-    if (!nodes.size && !child(root,'screens') && !child(root,'assignments') && !child(root,'actionCalls')) throw Error(invalid);
+    if (!nodes.size) throw Error(invalid);
     if (nodes.size > 5000 || loops.length > 150) throw Error('This diagram exceeds the checker’s size limit.');
     for (const loop of loops) {
       // Intersect elements reachable from For Each with those that can return
@@ -56,7 +58,10 @@
           if (previous !== loop.exit) returns.add(previous);
         }
       }
-      if (!returns.has(loop.first)) throw Error('A loop has no complete return path. Check the connectors in Flow Builder.');
+      if (!returns.has(loop.first)) {
+        skipped.push(loop.name);
+        continue;
+      }
       const forward = new Set([loop.first]);
       for (const name of forward) {
         if (name === loop.name || name === loop.exit || !returns.has(name)) continue;
@@ -66,7 +71,7 @@
         node.edges.forEach(n => forward.add(n));
       }
     }
-    return {loops:loops.length, findings};
+    return {loops:loops.length, findings, skipped};
   }
   const plural = (n, one, many = one + 's') => n + ' ' + (n === 1 ? one : many);
   const track = event => {
@@ -74,12 +79,13 @@
   };
   let counts = '', saved = '', readId = 0;
   function render(result, demo) {
-    const {loops,findings} = result;
+    const {loops,findings,skipped} = result;
     const gets = findings.filter(f => f.kind === 'Get Records').length;
     counts = [plural(loops,'loop'), plural(gets,'query','queries'), plural(findings.length-gets,'write')].join(' · ');
+    if (skipped.length) counts += ' · ' + skipped.length + ' skipped';
     byId('mode').textContent = demo ? 'Example · Case follow-up' : 'Your Flow · Local check';
     byId('counts').textContent = counts;
-    byId('result-title').textContent = findings.length ? plural(findings.length,'loop finding') : 'No matching operations found';
+    byId('result-title').textContent = findings.length ? plural(findings.length,'loop finding') : skipped.length ? 'Incomplete check' : 'No matching operations found';
     const list = byId('findings');
     list.replaceChildren();
     const rows = [];
@@ -94,6 +100,7 @@
     }
     list.scrollTop = 0;
     const notes = [];
+    if (skipped.length) notes.push('No complete return path detected for ' + skipped.join(', ') + '. Inspect these loops manually.');
     if (gets) notes.push('Check if one query before the loop can supply all the records.');
     if (findings.length > gets) notes.push('Collect changes and test one collection write after the loop.');
     if (!findings.length) notes.push('Check called Apex and subflows separately. Reproduce the issue in a sandbox.');
@@ -180,7 +187,12 @@
         body:JSON.stringify(payload),signal:controller.signal
       });
       const data = await res.json();
-      if (!res.ok || data.ok !== true) throw Error();
+      if (!res.ok || data.ok !== true) {
+        send.disabled = false;
+        status.textContent = typeof data.error === 'string' && data.error ? data.error :
+          'Could not confirm receipt. Please retry or use WhatsApp.';
+        return;
+      }
       if (data.duplicate) {
         status.textContent = 'We already have a recent request from this email. For extra details, use WhatsApp.';
         send.disabled = false;
