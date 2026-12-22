@@ -13,7 +13,7 @@ title: "Calculate Agentforce Pay-Per-Resolution Cost"
 seo_title: "Agentforce Pay-Per-Resolution Cost Calculator"
 description: "Compare Agentforce pay-per-resolution cost with Flex Credits and per-user pricing. Enter your monthly actions, billable resolutions, and seats."
 date: 2026-12-16 18:14:00 +0530
-last_modified_at: 2026-12-16 18:14:00 +0530
+last_modified_at: 2026-12-22 22:08:00 +0530
 permalink: /blog/agentforce-pay-per-resolution-cost-calculator/
 primary_category: "Salesforce Troubleshooting"
 series: "AI cost"
@@ -77,7 +77,7 @@ You have a month of support traffic, an estimate from the Salesforce calculator,
 
 Agentforce pay-per-resolution draws Flex Credits for qualifying outcomes. The payment unit is still a Flex Credit. The event that consumes credits changes from an action to a billable resolution.
 
-Salesforce began rolling out the option for eligible Winter ’27 Service Agent orgs the week of November 9, 2026. The December 2 rate card lists 400 credits per production Help Agent resolution and 0 in sandbox. Standard and custom actions are 20 credits in production and 16 in sandbox. At US$500 per 100,000 credits, the production equivalents are US$2 per resolution and US$0.10 per standard or custom action. Salesforce also lists a US$2 **Conversations** SKU, which meters a different event. [Winter ’27 release notes][release] · [December 2 rate card][rate-card] · [Agentforce pricing][pricing] · [Salesforce Help metering][usage]
+Salesforce began rolling out the option for eligible Winter ’27 Service Agent orgs the week of November 9, 2026. The December 2 rate card lists 400 credits per production Help Agent resolution and 0 in sandbox. Standard and custom actions are 20 credits in production and 16 in sandbox. At US$500 per 100,000 credits, the production equivalents are US$2 per resolution and US$0.10 per standard or custom action. Salesforce also lists a US$2 **Conversations** SKU, which meters a different event. [Winter ’27 release notes][release] · [December 2 rate card][rate-card] · [Agentforce pricing](https://www.salesforce.com/agentforce/pricing/) · [Salesforce Help metering][usage]
 
 Use the same audience, channel, time period, and workload in every eligible scenario. An employee seat quote and a public customer chat quote can both belong in one budget. Each covers a different workload. [Salesforce usage and billing][models] · [Agentforce Self-Service billing models][self-service]
 
@@ -230,7 +230,7 @@ Save the source and date for every monthly quantity and contract rate. Review lo
 
 Track action counts on abandoned and escalated sessions as well as successful ones. Track final feedback and window duration by channel so a change in chat length or escalation behavior shows up in the estimate. Salesforce recommends checking consumption daily for the first week after a billing mode change. For pre-production action usage, see [Report Agentforce Sandbox Flex Credits by User](/blog/agentforce-sandbox-flex-credit-usage-per-user/). [Select a billing mode][billing-mode]
 
-Need this fixed in your org? [SFX can build it](/services/) with a written scope and fixed quote.
+For a separate comparison of action and conversation billing, try the [Agentforce pricing calculator](/agentforce-pricing-calculator/). For a review of your own usage, [request a written scope and fixed quote](/services/#ai-usage-review).
 
 ## Related errors
 {: #related-errors}

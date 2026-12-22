@@ -1,0 +1,40 @@
+.fc {max-width:1060px;padding-top:30px}
+.fc h1 {max-width:980px}
+.fc .c-lead {max-width:780px}
+.fc .c-grid2 {align-items:stretch}
+.fc .c-card {min-width:0;overflow-wrap:anywhere}
+.fc .c-card>p {margin:8px 0 18px}
+.fc .c-card .c-eyebrow {color:var(--acc);font-size:14px;margin:0 0 12px}
+.fc #report {display:flex;flex-direction:column}
+.fc #report .c-actions {margin-top:auto;padding-top:8px}
+.fc :focus-visible {outline:2px solid var(--acc);outline-offset:4px}
+.fc #drop {display:grid;justify-items:center;align-content:center;gap:14px;padding:26px 8px;border:1px dashed #555;border-radius:12px;background:#050505;color:var(--mute);font-size:14px}
+.fc #drop svg {color:var(--acc)}
+.fc #drop.over {border-color:var(--acc)}
+.fc #sample {width:100%;margin-top:14px;justify-content:center}
+.fc #issue {color:#fcb6a9;margin-bottom:0}
+.fc #issue:empty,.fc [hidden] {display:none}
+.fc .finding {padding:12px 0;border-top:1px solid var(--line2);font:14px/1.5 "Geist Mono",monospace;color:var(--mute)}
+.fc .finding b {display:block;color:var(--ink);font:500 17px/1.5 Geist,system-ui,sans-serif}
+.fc #findings {max-height:320px;overflow:auto}
+.fc #note {color:var(--ink2)}
+.fc #enquire {margin-top:24px;display:grid;grid-template-columns:1fr 1.1fr;gap:40px}
+.fc #enquire p:not(.c-eyebrow) {color:var(--ink2);margin:16px 0}
+.fc #enquire form {display:grid;gap:8px;min-width:0}
+.fc label {font-size:16px}
+.fc label span,.fc small {color:var(--mute);font-size:14px;line-height:1.55}
+.fc small {margin:6px 0}
+.fc input:not([type=checkbox]),.fc textarea {border-radius:8px;border:1px solid #454545;background:black;color:var(--ink);width:100%;font:16px/1.5 Geist,system-ui,sans-serif;padding:9px 12px}
+.fc textarea::placeholder {color:var(--mute)}
+.fc #send {justify-content:center}
+.fc button:disabled {cursor:default;opacity:.75}
+.fc #report,.fc #enquire {scroll-margin-top:94px}
+.fc .c-sec {margin-top:56px}
+.fc .c-sec h2 {margin-top:36px}
+@media(max-width:760px){
+  .fc .c-grid2,.fc #enquire {grid-template-columns:minmax(0,1fr);gap:18px}
+  .fc .c-card {padding:18px}
+  .fc .c-lead {font-size:18px}
+  .fc #drop {padding:18px 6px}
+  .fc .c-actions .c-btn {justify-content:center;flex:1 0 auto}
+}

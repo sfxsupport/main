@@ -1,0 +1,76 @@
+---
+layout: default
+body_class: sfx-clean
+extra_css: [/assets/css/clean.css, /assets/css/flow-check.css]
+title: "Salesforce Flow Checker for SOQL and DML in Loops | SFX"
+description: "Check Salesforce Flow XML for Get, Create, Update and Delete Records inside loops. See the exact elements, save a report or request a fixed quote."
+permalink: /services/salesforce-flow-checker/
+last_modified_at: 2026-12-22
+answer: "Choose one Salesforce Flow metadata file to find Get Records and record changes on paths that return to a loop. The checker runs in your browser and names the elements to inspect. Save the findings for your team or ask SFX Support for a fixed quote."
+---
+<div class="c-page fc">
+  <nav class="c-crumbs" aria-label="Breadcrumb"><a href="/services/">Salesforce services</a> / Flow checker</nav>
+  <p class="c-eyebrow">Salesforce Flow checker</p>
+  <h1>Find queries and writes inside Flow loops</h1>
+  <p class="c-lead">Does your Flow work for one record but fail on a bulk update? Check which elements can run on every pass through a loop.</p>
+  <noscript>Enable JavaScript to check a file, or <a href="/services/#enquire">request a Flow review</a>.</noscript>
+  <div class="c-grid2">
+    <section class="c-card">
+      <h2>Check one Flow</h2>
+      <p>Choose a .flow-meta.xml file from your Salesforce project. The file stays in your browser.</p>
+      <div id="drop">
+        <svg width="60" height="50" viewBox="0 0 60 50" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M19 10H9Q4 10 4 15V35Q4 40 9 40H19M41 40H51Q56 40 56 35V15Q56 10 51 10H42M47 5L42 10L47 15"/>
+          <rect x="19" y="2" width="22" height="16" rx="4"/><rect x="19" y="32" width="22" height="16" rx="4"/>
+        </svg>
+        <input type="file" id="flow-file" accept=".xml,.flow" hidden>
+        <button class="c-btn c-btn--w" id="choose" type="button" disabled>Choose Flow XML</button>
+        <span>or drop a file here · up to 2 MiB</span>
+      </div>
+      <button class="c-btn c-btn--g" id="sample" type="button" disabled>Run the example</button>
+      <p role="alert" id="issue"></p>
+    </section>
+    <section class="c-card" id="report" tabindex="-1" aria-labelledby="result-title">
+      <div class="c-eyebrow" id="mode">Example · Case follow-up</div>
+      <h2 id="result-title">2 elements to review</h2>
+      <p id="counts">1 loop · 1 query · 1 write</p>
+      <div id="findings">
+        <div class="finding"><b>Get Records</b>Each_Case → Find_Owner</div>
+        <div class="finding"><b>Update Records</b>Each_Case → Save_Case</div>
+      </div>
+      <p id="note">Look up owners before the loop. Collect changed cases and update them after the loop.</p>
+      <div class="c-actions">
+        <button type="button" id="save" class="c-btn c-btn--g" disabled>Save report</button>
+        <a href="#enquire" class="c-btn c-btn--w">Get a fixed quote ↓</a>
+      </div>
+    </section>
+  </div>
+  <section class="c-card" id="enquire">
+    <div>
+      <p class="c-eyebrow">Paid service · One Salesforce Flow</p>
+      <h2>Want SFX to fix the Flow?</h2>
+      <p>Get a written scope and a fixed quote before work begins. Once approved, we reproduce the issue in your sandbox, change the Flow and hand over the bulk test results and change notes.</p>
+      <p>Prefer to talk? <a href="https://wa.me/919414849173?text=Hi%20SFX%2C%20I%20need%20a%20quote%20for%20one%20Salesforce%20Flow." rel="noopener" target="_blank">WhatsApp us</a> or <a href="tel:+917611896026">call +91 76118 96026</a>.</p>
+    </div>
+    <form id="quote" method="post">
+      <label for="buyer">Your name</label><input id="buyer" autocomplete="name" required minlength="2" maxlength="80">
+      <label for="reply">Work email</label><input id="reply" type="email" autocomplete="email" required maxlength="120">
+      <label for="impact">What happens? <span>(optional)</span></label>
+      <textarea id="impact" rows="2" maxlength="600" placeholder="Example: Case imports fail at 100 records."></textarea>
+      <label hidden>Website<input id="website" tabindex="-1" autocomplete="off"></label>
+      <label id="attach" hidden><input id="share" type="checkbox"> Include counts only <span id="summary"></span></label>
+      <small>Only the details you submit go to the SFX leads inbox. Leave out passwords and customer data. <a href="/privacy/">Privacy policy</a></small>
+      <button class="c-btn c-btn--w" id="send" type="submit" disabled>Request a quote →</button>
+      <div role="status" id="status"></div>
+    </form>
+  </section>
+  <section class="c-sec">
+    <h2>How the Salesforce Flow check works</h2>
+    <p>The checker follows the For Each connector and looks for Get, Create, Update and Delete Records on paths back to the same loop. It follows decision branches and treats After Last as an exit. Each flagged pair shows a loop and an element to inspect.</p>
+    <p>Salesforce can group operations across Flow interviews. A Create Records step inside one loop can still run once per item. For a write, try building a record collection with Assignment and saving that collection after the loop. For a read, check whether you can fetch the required records once and filter in memory.</p>
+    <h2>What a clean result means</h2>
+    <p>The checker examines the saved diagram. It cannot tell which branches run, inspect Apex or subflow internals, or prove a governor limit was hit. Test one record and a realistic batch in a sandbox. Check the resulting values as well as the error log.</p>
+    <p>Read <a href="https://help.salesforce.com/s/articleView?id=sf.flow_concepts_bulkification.htm&amp;language=en_US&amp;type=5">Salesforce’s guide to Flow bulkification</a> (checked 22 December 2026) or see <a href="/blog/salesforce-too-many-soql-queries-101/">how to investigate a SOQL 101 error</a>.</p>
+  </section>
+</div>
+<script src="/assets/js/flow-check.js" defer></script>
