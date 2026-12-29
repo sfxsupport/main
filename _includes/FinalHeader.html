@@ -416,11 +416,12 @@
         <div class="sfx-dd-grid">
           <div>
             <div class="sfx-dd-label">Salesforce + AI</div>
-            {% assign sfx_svcs = site.pages | where_exp: "s", "s.service" | sort: "service_order" %}{% for s in sfx_svcs %}<a href="{{ s.url }}">{{ s.service.name }}</a>
+            {% assign sfx_svcs = site.pages | where_exp: "s", "s.service" | sort: "service_order" %}{% for s in sfx_svcs %}{% unless s.service_category == "salesforce_work" %}<a href="{{ s.url }}">{{ s.service.name }}</a>{% endunless %}
             {% endfor %}
           </div>
           <div>
             <div class="sfx-dd-label">Salesforce work</div>
+            <a href="/services/salesforce-flow-apex-fix/">Flow &amp; Apex fix</a>
             <a href="/services/#issue-fix-sprint">Issue Fix Sprint</a>
             <a href="/services/#automation-sprint">Automation Sprint</a>
             <a href="/services/#lwc-integrations">LWC &amp; integrations</a>
@@ -537,8 +538,9 @@
   </button>
   <div class="sfx-mob-sub" id="sfx-svc-sub">
     <div class="sfx-mob-sub-label">Salesforce + AI</div>
-    {% for s in sfx_svcs %}<a href="{{ s.url }}">{{ s.service.name }}</a>
+    {% for s in sfx_svcs %}{% unless s.service_category == "salesforce_work" %}<a href="{{ s.url }}">{{ s.service.name }}</a>{% endunless %}
     {% endfor %}<div class="sfx-mob-sub-label" style="margin-top:.875rem;">Salesforce work</div>
+    <a href="/services/salesforce-flow-apex-fix/">Flow &amp; Apex fix</a>
     <a href="/services/#issue-fix-sprint">Issue Fix Sprint</a>
     <a href="/services/#automation-sprint">Automation Sprint</a>
     <a href="/services/#lwc-integrations">LWC &amp; integrations</a>

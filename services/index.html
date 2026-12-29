@@ -44,6 +44,7 @@ permalink: /services/
         <p>One defined Apex, Flow, LWC or integration problem. We find the cause, agree the fix with you, test it and hand it over.</p>
         <p class="svc-card__meta">Typically a few working days, agreed in the scope</p>
       <a class="svc-card__cta" href="#enquire" data-need="Fix an Apex, Flow, LWC or integration issue" data-cta="sprint_issue_fix_sprint">Get a quote for a fix <span aria-hidden="true">&rarr;</span></a>
+        <a class="svc-card__cta" href="/services/salesforce-flow-apex-fix/" data-cta="flow_apex_offer">See the Flow &amp; Apex fix scope <span aria-hidden="true">&rarr;</span></a>
         <a class="svc-card__cta" href="/services/salesforce-flow-checker/" data-cta="flow_check">Check your Flow for loop risks&nbsp;&rarr;</a>
       </article>
       <article class="svc-card reveal" id="automation-sprint">
@@ -151,7 +152,7 @@ permalink: /services/
       @media(max-width:690px){#ai-services .build-list{grid-template-columns:1fr}}
     </style>
     <div class="build-list">
-      {% assign svc_pages = site.pages | where_exp: "s", "s.service" | sort: "service_order" %}{% for s in svc_pages %}<a class="reveal" href="{{ s.url }}" data-cta="ai_service_link">{{ s.service.name }}<span aria-hidden="true">&rarr;</span></a>
+      {% assign svc_pages = site.pages | where_exp: "s", "s.service" | sort: "service_order" %}{% for s in svc_pages %}{% unless s.service_category == "salesforce_work" %}<a class="reveal" href="{{ s.url }}" data-cta="ai_service_link">{{ s.service.name }}<span aria-hidden="true">&rarr;</span></a>{% endunless %}
       {% endfor %}
     </div>
   </div>

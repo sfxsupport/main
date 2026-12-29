@@ -1,0 +1,84 @@
+---
+layout: services
+title: "Salesforce Flow and Apex Fix | SFX Support"
+seo_title: "Fix a Failing Salesforce Flow or Apex Trigger | SFX"
+og_title: "Fix a failing Salesforce Flow or Apex trigger"
+description: "Get a scoped fix for a failing Salesforce Flow or Apex trigger. SFX traces the cause, tests the change in your sandbox and hands over the result."
+canonical: "https://sfxsupport.com/services/salesforce-flow-apex-fix/"
+image: "/assets/images/og/services.jpg"
+permalink: /services/salesforce-flow-apex-fix/
+service_order: 0
+service_category: "salesforce_work"
+whatsapp_text: "Hi SFX, I need help fixing a Salesforce Flow or Apex issue. The error is: "
+service:
+  name: "Salesforce Flow and Apex Fix"
+  short: "Flow and Apex fix"
+  type: "Salesforce automation troubleshooting and development"
+  card: "Trace one failing Flow or Apex automation, agree the acceptance test, fix it in a sandbox and hand over the change."
+---
+
+<section class="hero section" id="top">
+  <div class="campaign-shell svc-hero">
+    <div class="hero__copy reveal">
+      <nav class="svc-crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span aria-hidden="true">›</span> <a href="/services/">Services</a> <span aria-hidden="true">›</span> Flow and Apex fix</nav>
+      <p class="eyebrow"><span></span> One Salesforce issue, one agreed scope</p>
+      <h1>Fix the Flow or Apex error blocking your team.</h1>
+      <p class="hero__lead">A Case import fails in bulk. Two automations update the same record. Or a trigger reaches a governor limit. Send us the symptom; we trace the transaction, agree what “fixed” means and test the change in your sandbox.</p>
+      <div class="hero__actions">
+        <a class="button button--primary button--large" href="#enquire" data-cta="flow_apex_enquire">Describe the issue <span aria-hidden="true">→</span></a>
+        <a class="button button--whatsapp button--large" href="https://wa.me/919414849173?text={{ page.whatsapp_text | url_encode }}" target="_blank" rel="noopener" data-cta="flow_apex_whatsapp">WhatsApp us</a>
+      </div>
+      <ul class="svc-assurances">
+        <li>Written scope and fixed quote before work</li>
+        <li>Sandbox change and agreed acceptance test</li>
+        <li>Handover notes and deployment support</li>
+      </ul>
+    </div>
+    {% include example-scope.html problem="Example scenario, not a client result: a Case import hits 'Too many SOQL queries: 101' only when many records are updated." scope="Map the Flow, trigger and subflow work in that transaction. Agree a bulk test and change only the cause we can verify." handover="The changed metadata or code, test evidence for the agreed scenarios, and short notes for deployment and rollback." %}
+  </div>
+</section>
+
+<section class="section" id="scope">
+  <div class="campaign-shell">
+    <div class="section-heading reveal">
+      <p class="eyebrow"><span></span> What the project covers</p>
+      <h2>One problem with a finish line</h2>
+      <p>We scope the work after seeing the error, the affected automation and what should happen instead.</p>
+    </div>
+    <div class="svc-grid">
+      <article class="svc-card svc-card--lead reveal"><h3>Find the cause</h3><p>Trace the failing path using the error, debug log, Flow version and related Apex. Identify what changes in a bulk transaction.</p></article>
+      <article class="svc-card reveal"><h3>Agree the test</h3><p>Write down the failing case and the expected result before editing. Include a realistic batch and a normal single-record path where relevant.</p></article>
+      <article class="svc-card reveal"><h3>Fix and hand over</h3><p>Make the scoped change in your sandbox, run the agreed tests, review the result with you and document deployment and rollback steps.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="proof">
+  <div class="campaign-shell">
+    <div class="section-heading reveal">
+      <p class="eyebrow"><span></span> See how we work</p>
+      <h2>Inspect a sample before you enquire</h2>
+      <p>These are public technical examples from SFX, not client case studies or promised outcomes for your org.</p>
+    </div>
+    <div class="ai-proof__grid">
+      <a class="ai-tool reveal" href="/services/salesforce-flow-checker/" data-cta="flow_apex_checker"><strong>Check a Flow's loop paths</strong><span>Run the example or inspect your own Flow XML in the browser. The tool names Get and Update Records elements to review.</span></a>
+      <a class="ai-tool reveal" href="/blog/salesforce-too-many-soql-queries-101/" data-cta="flow_apex_guide"><strong>Read the SOQL 101 investigation</strong><span>A transaction map, Flow and Apex checks, a bulk-safe refactor and regression-test steps.</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="section fit-section" aria-labelledby="fit-heading">
+  <div class="campaign-shell fit-grid">
+    <div class="fit-copy reveal">
+      <p class="eyebrow"><span></span> Project fit</p>
+      <h2 id="fit-heading">What to send us first</h2>
+      <p>The error text, what action triggers it, whether it happens for one record or a batch, and the expected result. Leave out passwords and customer data.</p>
+    </div>
+    <div class="fit-cards">
+      <article class="fit-card fit-card--yes reveal"><div aria-hidden="true">✓</div><h3>Good first project</h3><ul><li>A Flow or trigger fails in one repeatable scenario</li><li>A bulk import hits an automation limit</li><li>Two automations create duplicate or conflicting updates</li><li>A partner needs scoped overflow troubleshooting</li></ul></article>
+      <article class="fit-card fit-card--no reveal"><div aria-hidden="true">×</div><h3>Needs a separate scope</h3><ul><li>A full org rebuild or ongoing 24×7 cover</li><li>An incident without a safe way to reproduce or review it</li><li>A promised fix before the cause is known</li></ul></article>
+    </div>
+  </div>
+</section>
+
+{% include services-enquire.html need="Salesforce Flow and Apex Fix" heading="Tell us what fails in your Salesforce org." placeholder="e.g. A Case import hits Too many SOQL queries: 101 at 100 records. One Case works. We need the import to finish without duplicate updates." %}

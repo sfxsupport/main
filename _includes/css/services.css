@@ -40,7 +40,7 @@
 .svc-steps strong { color: var(--campaign-ink); }
 .svc-steps span { color: var(--campaign-muted); font-size: 1rem; line-height: 1.55; }
 
-#work .ai-proof__grid { grid-template-columns: repeat(2, 1fr); }
+#work .ai-proof__grid, #proof .ai-proof__grid { grid-template-columns: repeat(2, 1fr); }
 
 .svc-team { display: grid; grid-template-columns: 1.3fr 1fr; gap: 40px; align-items: start; }
 .svc-team p { color: var(--campaign-muted); line-height: 1.7; }
@@ -53,7 +53,7 @@
   .svc-team { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
-  .svc-grid, .svc-steps, #work .ai-proof__grid { grid-template-columns: 1fr; }
+  .svc-grid, .svc-steps, #work .ai-proof__grid, #proof .ai-proof__grid { grid-template-columns: 1fr; }
 }
 .svc-team .section-heading { margin-bottom: 0; }
 
