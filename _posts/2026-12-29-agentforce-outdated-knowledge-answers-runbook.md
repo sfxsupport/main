@@ -13,8 +13,8 @@ featured: false
 title: "Agentforce Gives Outdated Knowledge Answers: A Grounding Runbook"
 seo_title: "Fix Outdated Agentforce Knowledge Answers"
 description: "Trace stale Agentforce answers from source content through data library indexing, retrieval, permissions, and response grounding with a practical test plan."
-date: 2026-12-23 08:00:00 +0530
-last_modified_at: 2026-12-23 08:00:00 +0530
+date: 2026-12-29 14:30:00 +0530
+last_modified_at: 2026-12-29 14:30:00 +0530
 permalink: /blog/agentforce-outdated-knowledge-answers-runbook/
 primary_category: "Salesforce + AI"
 series: "Salesforce Production Runbooks"
@@ -27,7 +27,7 @@ tags:
   - Agentforce Data Library troubleshooting
   - Salesforce Knowledge retrieval
   - Agentforce RAG testing
-reading_time: "8 min read"
+reading_time: "6 min read"
 og_type: article
 extra_css:
   - /assets/css/blog.css
@@ -48,7 +48,7 @@ toc:
     label: "Release checklist"
 ---
 
-A service agent tells a customer that returns are accepted for 30 days. The current policy says 14 days, and the Salesforce Knowledge article was updated yesterday. Editing the agent's instructions to say “always answer 14 days” might hide the symptom, but it leaves the knowledge pipeline broken for the next policy change. The first task is to find where the old information entered the answer.
+Say a service agent tells a customer that returns are accepted for 30 days. The current policy says 14 days, and the Salesforce Knowledge article was updated yesterday. Editing the agent's instructions to say “always answer 14 days” might hide the symptom, but it leaves the knowledge pipeline broken for the next policy change. The first task is to find where the old information entered the answer.
 
 Salesforce's [Knowledge retrieval troubleshooting guide](https://help.salesforce.com/s/articleView?id=ai.generative_ai_rag_troubleshoot.htm&language=en_US&type=5) separates missing or stale source data, index status, retriever results, permissions, and answers not grounded in retrieved chunks. This runbook follows that order. It applies to agents using Agentforce Data Libraries or another configured retrieval path; exact setup screens and capabilities depend on the agent type and org configuration.
 
