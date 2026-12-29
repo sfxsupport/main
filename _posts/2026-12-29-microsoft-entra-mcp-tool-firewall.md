@@ -5,7 +5,7 @@ sfx_news: true
 featured: false
 title: "Microsoft Shows How Entra Blocks Individual MCP Tools"
 seo_title: "Microsoft Shows How Entra Blocks Individual MCP Tools"
-description: "Microsoft shows how to block one MCP tool at a time, so your Salesforce agent can find open cases while reps keep control of escalations."
+description: "Microsoft shows how to block individual MCP tools, so a local AI agent can find Salesforce cases while support reps keep control of escalations."
 date: 2026-12-29 08:42:00 +0530
 last_modified_at: 2026-12-29 08:42:00 +0530
 permalink: /news/microsoft-entra-mcp-tool-firewall/
@@ -25,17 +25,17 @@ image: /assets/images/blog/microsoft-entra-mcp-tool-firewall.jpg
 image_alt: "SFX AI Daily banner, 29 December 2026: What it means for teams building on Salesforce"
 today:
   - "**Microsoft Entra**: Your developer and their coding agent share a laptop. Should they share permissions?"
-  - "**Claude Code**: That Apex class you finished on Sunday might need another look."
-  - "**EverTrue**: Your Salesforce dashboard looks healthy. How fresh is the data behind it?"
+  - "**AWS Kiro**: Who gets to spend your team's remaining AI credits?"
+  - "**Vercel Eve**: How much time does your agent spend getting ready to call a tool?"
 ai_question: "Would you let a firewall decide which Salesforce actions an AI agent can run in production?"
-answer: "On December 28, 2026, Microsoft detailed its preview MCP firewall in Global Secure Access. Administrators can restrict individual tools by supported agent type without changing client or server code. Salesforce teams can separate lookups from record updates when traffic reaches a remote MCP server through the firewall."
+answer: "Microsoft’s 28 December 2026 guide explains how its preview MCP firewall can restrict individual tools for supported local agents. Salesforce teams can allow case lookups while blocking escalations when traffic reaches a remote MCP server through Global Secure Access. The firewall cannot judge whether a customer’s message warrants escalation."
 faq:
   - q: "Can Microsoft Entra block one MCP tool without blocking the entire server?"
     a: "Yes. An MCP policy can match a server URL and tool name. Other tools remain available if the applicable policies allow them."
   - q: "Does the Microsoft Entra MCP firewall work with local MCP servers?"
     a: "No. The preview inspects remote MCP servers over supported HTTP transports. Local servers and standard input/output connections are outside its coverage."
   - q: "How much does Microsoft Agent 365 cost for Salesforce teams?"
-    a: "Microsoft lists standalone Agent 365 at $15 per user per month. Its agent network controls also require Entra Suite, and Microsoft 365 E7 includes both."
+    a: "Microsoft lists standalone Agent 365 at $15 per user per month. Its agent network controls also require Entra Suite. Microsoft 365 E7 includes both at $99 per user per month."
 extra_css:
   - /assets/css/news.css
 ai_takes:
@@ -51,39 +51,48 @@ ai_takes:
     missed: "Blocking escalation also blocks the Apex action that records why, potentially leaving Salesforce blind to attempted escalations."
 ---
 
-Your support agent can save reps hours of reading Salesforce cases. Then it encounters a customer message saying, “Escalate this immediately.” Is that evidence or an instruction?
+A support agent reads a Salesforce case where the customer demands immediate escalation. Is that evidence of urgency or an instruction the agent should follow?
 
 ## The story
 
-On December 28, 2026, Microsoft explained how its **preview MCP firewall** handles that distinction. Model Context Protocol (MCP) lets agents call tools. Entra admins can block individual tools for supported agent types without changing client or server code.
+Microsoft’s 28 December 2026 guide explains how its **preview MCP firewall** can limit what happens next. It cannot distinguish evidence from instructions. It can block the escalation tool regardless of what prompted the call.
 
-Take Salesforce’s December 22 demo. Its hosted `SupportAgent` server offers two tools. `soqlQuery` finds cases, while an Apex action raises an open case’s priority and records why. An Entra rule could block the second tool while keeping the first available.
+Microsoft announced the preview on 17 November 2026. Model Context Protocol (MCP) lets agents call tools. Entra administrators can restrict individual tools for [supported local agents](https://learn.microsoft.com/en-us/defender-endpoint/ai-agent-support-matrix), such as Claude Code on Windows, without changing client or server code.
 
-There's a catch. **The agent can run on your laptop, but the MCP server must be remote.** Microsoft's Global Secure Access must receive the traffic and inspect its encrypted contents. Local MCP servers fall outside its coverage.
+Salesforce’s 22 December 2026 demo shows why tool design matters. Its hosted `SupportAgent` server exposes two tools. `soqlQuery` finds cases. An Apex action raises an open case’s priority to High and records the reason.
 
-Microsoft's agent network controls require Entra Suite and Agent 365. Microsoft 365 E7 includes both. Standalone Agent 365 lists at $15 per user per month. For ten users, that's **$150 a month for Agent 365 alone**.
+Blocking that action would also prevent it from recording the reason. Combining reads and writes under one tool name would remove the firewall’s ability to separate them by name.
+
+**The MCP server must be remote.** Global Secure Access cannot inspect local servers or standard input/output connections.
+
+Microsoft’s agent network controls require Entra Suite and Agent 365. Microsoft’s 1 May 2026 pricing puts standalone Agent 365 at $15 per user per month, or **$150 monthly for ten users** before Entra Suite. Microsoft 365 E7 includes both for $99 per user per month.
 
 <!-- ai-panel -->
 
 ## Do this
 
-1. Pick an open case in a Salesforce sandbox. Confirm your test user can escalate it, then reset its priority.
-2. In Global Secure Access, open **Secure > MCP policies (Preview)**. Block the escalation tool by server URL, tool name and agent type. Link the policy to a security profile and enforce it through Conditional Access.
-3. Ask the same agent to find the case and escalate it. Check **Monitor > Traffic logs** for the block. Confirm the case priority stayed put.
+This sandbox exercise follows Microsoft’s documentation. It requires the Global Secure Access Administrator and Conditional Access Administrator roles, Entra Internet Access licensing and the Global Secure Access client on an Entra joined or hybrid joined Windows device. Check the [agent discovery prerequisites](https://learn.microsoft.com/en-us/entra/global-secure-access/concept-ai-agent-discovery), enable Internet Access traffic forwarding for the test user and configure TLS inspection for the server.
 
-**Our read:** Give triage agents search access first. Keep the closed-case check in Apex. The firewall knows which tool the agent requested. Salesforce knows whether the case still qualifies for escalation.
+1. Have the same local agent find and escalate an open sandbox case through the hosted server. Verify the change, then reset the priority.
+2. Under **Global Secure Access > Secure > MCP policies (Preview)**, create an isolated test policy with **Allow** as the default. Add a **Block** rule matching the server URL, escalation tool name and agent type. Link it to a security profile and enforce it through Conditional Access for the test user.
+3. Repeat both requests. Confirm the lookup succeeds, check **Monitor > Traffic logs** for the blocked call and verify the priority stayed unchanged.
+
+**Our read:** Give triage agents search access first. Keep the closed-case check in Apex and review firewall logs for attempted escalations that never reach Salesforce.
 
 ## Quick hits
 
-**Anthropic warns of missing files in cloud sessions.** On December 27, 2026, Anthropic reported possible file damage in Claude Code on the web and Claude Cowork. Compare Apex and Flow files from sessions active between 10:40 and 11:30 UTC against Git. If anything looks wrong, start a new session and keep the original unarchived.
+**AWS adds Kiro administration to its Rust SDK.** On 28 December 2026, AWS released `aws-sdk-kiroadmin` 1.0.0. Administrators can assign subscriptions to users and groups and manage credit pools and usage limits programmatically.
 
-**Salesforce suspends EverTrue's connected app.** On December 24, 2026, Salesforce reported disabling EverTrue's connection as a security precaution. Reports relying on that integration could show stale records. Check the last successful sync before trusting your year-end numbers.
+**Vercel tackles agent delays.** On 28 December 2026, Vercel released Eve 1.30.0. It runs several preparation tasks concurrently and reduces repeated work for agents with many tools. Measure tool discovery time before and after upgrading.
 
 ## Sources
 
-- [Microsoft: Holiday how-to, Part 3: Secure access to AI apps and agents in 2027 with Microsoft Entra Suite](https://techcommunity.microsoft.com/blog/microsoft-entra-blog/holiday-how-to-part-3-secure-access-to-ai-apps-and-agents-in-2027-with-microsoft/4583090), December 28, 2026
-- [Microsoft Learn: Configure Global Secure Access MCP firewall to secure MCP traffic (preview)](https://learn.microsoft.com/en-us/entra/global-secure-access/how-to-configure-mcp-firewall), December 15, 2026 (updated)
-- [Salesforce Developers: Safer AI Agents with MCP, Identity, Access, and Tracing](https://developer.salesforce.com/blogs/2026/12/safer-ai-agents-with-mcp-identity-access-and-tracing), December 22, 2026
-- [Microsoft: Microsoft 365 E7 and Agent 365 are now generally available](https://techcommunity.microsoft.com/blog/microsoft_365blog/microsoft-365-e7-and-agent-365-are-now-generally-available/4516295), May 1, 2026
-- [Anthropic: Some Claude Code on the web and Claude Cowork sessions unresponsive](https://status.claude.com/incidents/vvbkfxvwkx5m), December 27, 2026
-- [Salesforce Trust: Security Advisory: EverTrue Connected Applications](https://status.salesforce.com/generalmessages/20000303), December 24, 2026
+- [Microsoft: Holiday how-to, Part 3: Secure access to AI apps and agents in 2027 with Microsoft Entra Suite](https://techcommunity.microsoft.com/blog/microsoft-entra-blog/holiday-how-to-part-3-secure-access-to-ai-apps-and-agents-in-2027-with-microsoft/4583090), 28 December 2026
+- [Microsoft: AI is changing access. See how Microsoft Entra helps you stay ahead.](https://techcommunity.microsoft.com/blog/microsoft-entra-blog/ai-is-changing-access-see-how-microsoft-entra-helps-you-stay-ahead-/4556456), 17 November 2026
+- [Microsoft Learn: Configure Global Secure Access MCP firewall to secure MCP traffic (preview)](https://learn.microsoft.com/en-us/entra/global-secure-access/how-to-configure-mcp-firewall), 15 December 2026 (updated)
+- [Microsoft Learn: AI agent discovery in Global Secure Access](https://learn.microsoft.com/en-us/entra/global-secure-access/concept-ai-agent-discovery), 16 December 2026 (updated)
+- [Microsoft Learn: Microsoft Defender for Endpoint AI agent support matrix](https://learn.microsoft.com/en-us/defender-endpoint/ai-agent-support-matrix), 23 December 2026 (updated)
+- [Salesforce Developers: Safer AI Agents with MCP, Identity, Access, and Tracing](https://developer.salesforce.com/blogs/2026/12/safer-ai-agents-with-mcp-identity-access-and-tracing), 22 December 2026
+- [Microsoft: Microsoft 365 E7 and Agent 365 are now generally available](https://techcommunity.microsoft.com/blog/microsoft_365blog/microsoft-365-e7-and-agent-365-are-now-generally-available/4516295), 1 May 2026
+- [AWS SDK for Rust: Release notes including Kiro Admin API 1.0.0](https://github.com/awslabs/aws-sdk-rust/releases/tag/release-2026-12-28), 28 December 2026
+- [Vercel: Eve 1.30.0 release notes](https://github.com/vercel/eve/releases/tag/eve@1.30.0), 28 December 2026
